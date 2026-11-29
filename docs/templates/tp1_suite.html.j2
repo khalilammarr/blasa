@@ -1,0 +1,169 @@
+{% extends "_base.html.j2" %}
+{% block titre %}Suite TP1 : 2TUP · {{ e.projet }}{% endblock %}
+{% block pied %}{{ e.projet }} · Suite TP1 : 2TUP{% endblock %}
+{% block contenu %}
+
+<section class="couverture">
+  <div class="haut">
+    {{ e.etablissement }} · {{ e.module }}<br>
+    Année universitaire {{ e.annee_universitaire }}{% if e.classe %} · {{ e.classe }}{% endif %}<br>
+    Enseignante : {{ e.enseignante }}
+  </div>
+  <div class="milieu">
+    <div class="module">Suite du TP1 · Processus unifié en Y</div>
+    <div class="titre">Suite TP1 : 2TUP</div>
+    <div class="sous-titre">Exigences, Y du projet et contraintes techniques</div>
+    <div class="projet"><b>{{ e.projet }}</b> · {{ e.sous_titre }}</div>
+    {% if brouillon %}<div class="brouillon">BROUILLON : noms des membres à renseigner dans config/equipe.yaml</div>{% endif %}
+  </div>
+  <div>
+    <table>
+      <thead><tr><th>Membre de l'équipe</th></tr></thead>
+      <tbody>
+      {% for m in e.membres %}<tr><td>{{ m.nom }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="bas">
+    Document daté du {{ e.date_document | date_longue }}{% if e.depot_github %} · Dépôt : {{ e.depot_github }}{% endif %}
+  </div>
+</section>
+
+<h1 id="rappel">1. Rappel du projet (TP1)</h1>
+
+<h2>1.1 Vision en cinq lignes</h2>
+<ol>
+  <li>Problème : un louage ne quitte la station que lorsqu'il est plein. Le voyageur s'y rend sans savoir s'il restera une place ni combien de temps il attendra, et les veilles de week-end et de fêtes la file déborde.</li>
+  <li>Utilisateurs : les voyageurs réguliers (étudiants, salariés qui rentrent chez eux le week-end), les chauffeurs de louage et les gestionnaires de station.</li>
+  <li>Proposition : {{ e.projet }} (« place » en darija) permet de réserver et de payer depuis son téléphone une place dans le prochain louage d'une ligne, puis de suivre son remplissage.</li>
+  <li>Valeur : le voyageur a une place garantie et reçoit un SMS avant le départ ; le chauffeur remplit son louage plus vite ; la station trace les ventes et fait respecter le tour de rôle.</li>
+  <li>Périmètre du pilote : une ligne (Tunis → Sousse), une station et six cas d'utilisation. Le reste du réseau est hors périmètre.</li>
+</ol>
+
+<h2>1.2 Acteurs</h2>
+<table>
+  <thead><tr><th style="width:22%">Acteur</th><th style="width:14%">Type</th><th>Ce qu'il attend de {{ e.projet }}</th></tr></thead>
+  <tbody>
+    <tr><td>Voyageur</td><td>principal</td><td>Trouver un départ, réserver et payer des places, présenter son billet, être prévenu avant le départ, annuler.</td></tr>
+    <tr><td>Chauffeur</td><td>principal</td><td>Ouvrir un départ à son tour, ajouter les passagers qui paient en espèces, scanner les billets, déclarer le départ.</td></tr>
+    <tr><td>Gestionnaire de station</td><td>principal</td><td>Gérer les lignes, les tarifs réglementés et l'ordre de passage des louages.</td></tr>
+    <tr><td>Passerelle de paiement</td><td>secondaire</td><td>Système externe : encaisse, notifie le résultat du paiement par un message signé, rembourse.</td></tr>
+    <tr><td>Passerelle SMS</td><td>secondaire</td><td>Système externe : envoie les alertes de départ imminent et les confirmations.</td></tr>
+  </tbody>
+</table>
+
+<h2>1.3 Cas d'utilisation</h2>
+<figure>
+  <img src="{{ uml('cas-utilisation') }}" style="width:150mm">
+  <figcaption>Figure 1. Diagramme de cas d'utilisation (source : uml/cas-utilisation.puml)</figcaption>
+</figure>
+
+<h2>1.4 Priorisation</h2>
+<p>Chaque UC est noté de 1 à 5 sur la valeur métier, le risque technique et l'impact sur l'architecture. Le total donne l'ordre de traitement ; en cas d'égalité, le risque passe devant.</p>
+<table>
+  <thead><tr><th>Cas d'utilisation</th><th class="centre">Valeur</th><th class="centre">Risque</th><th class="centre">Archi.</th><th class="centre">Total</th><th>Traité en</th></tr></thead>
+  <tbody>
+    <tr><td>UC2 Réserver et payer une place <span class="etiquette risque">UC à risque</span></td><td class="centre">5</td><td class="centre">5</td><td class="centre">5</td><td class="centre"><b>15</b></td><td>It1 (réservation), It2 (paiement)</td></tr>
+    <tr><td>UC4 Gérer le chargement du louage</td><td class="centre">4</td><td class="centre">4</td><td class="centre">4</td><td class="centre">12</td><td>It1 (ouverture), It2 (espèces)</td></tr>
+    <tr><td>UC5 Embarquer et déclarer le départ</td><td class="centre">4</td><td class="centre">3</td><td class="centre">3</td><td class="centre">10</td><td>It2 (scan), It3 (départ déclaré)</td></tr>
+    <tr><td>UC1 Consulter les départs d'une ligne</td><td class="centre">5</td><td class="centre">2</td><td class="centre">3</td><td class="centre">10</td><td>It1 et It2 (liste), It3 (temps réel)</td></tr>
+    <tr><td>UC3 Annuler une réservation</td><td class="centre">3</td><td class="centre">3</td><td class="centre">2</td><td class="centre">8</td><td>It3</td></tr>
+    <tr><td>UC6 Gérer les lignes et le tour de rôle</td><td class="centre">3</td><td class="centre">1</td><td class="centre">2</td><td class="centre">6</td><td>It3 (lignes et tarifs) ; tour de rôle après le pilote</td></tr>
+  </tbody>
+</table>
+
+<h2>1.5 Itérations, phases et jalons</h2>
+<table class="garder">
+  <thead><tr><th>Phase</th><th>Itération</th><th>Dates</th><th>Contenu</th><th>Jalon et tag Git</th></tr></thead>
+  <tbody>
+    <tr><td>Étude préliminaire</td><td>préliminaire</td><td class="nowrap">{{ planning.etude_preliminaire.debut | date_courte }} au {{ planning.etude_preliminaire.fin | date_courte }}</td><td>Vision, acteurs, UC, priorisation, backlog initial</td><td>{{ planning.etude_preliminaire.jalon }}</td></tr>
+    {% set s = planning.sprints %}
+    <tr><td>Élaboration</td><td>It1</td><td class="nowrap">{{ s[0].debut | date_courte }} au {{ s[0].fin | date_courte }}</td><td>Route de bout en bout de l'UC2 et premier test dans la CI : l'architecture de base tourne</td><td>{{ s[0].jalon }}<br><code>{{ s[0].tag }}</code></td></tr>
+    <tr><td>Construction</td><td>It2</td><td class="nowrap">{{ s[1].debut | date_courte }} au {{ s[2].fin | date_courte }}</td><td>Paiement, billets, vente en espèces, scan des billets, alerte SMS, revue croisée</td><td>{{ s[2].jalon }}<br><code>{{ s[2].tag }}</code></td></tr>
+    <tr><td>Transition</td><td>It3</td><td class="nowrap">{{ s[3].debut | date_courte }} au {{ s[3].fin | date_courte }}</td><td>Départ déclaré, annulation, lignes et tarifs, mise à jour en direct, déploiement sur la ligne pilote</td><td>{{ s[3].jalon }}<br><code>{{ s[3].tag }}</code></td></tr>
+  </tbody>
+</table>
+<p class="petit">Chaque itération correspond à un ou deux sprints d'une semaine (voir le rendu TP2). Les jalons sont des milestones GitHub et des tags Git.</p>
+
+<h1 id="exigences">2. Exigences fonctionnelles et techniques</h1>
+<p>Le tableau reprend les exigences retenues pour le pilote. À gauche, ce que les utilisateurs peuvent faire. À droite, les contraintes que le système doit respecter pour le faire, avec leur catégorie et la façon de les vérifier.</p>
+<table>
+  <thead><tr><th style="width:44%">Exigences fonctionnelles</th><th>Exigences techniques</th></tr></thead>
+  <tbody>
+  {% set nf = exigences.fonctionnelles | length %}
+  {% set nt = exigences.techniques | length %}
+  {% for i in range([nf, nt] | max) %}
+    <tr>
+      <td>{% if i < nf %}{% set x = exigences.fonctionnelles[i] %}<b>{{ x.id }}</b> {{ x.texte }}{% endif %}</td>
+      <td>{% if i < nt %}{% set x = exigences.techniques[i] %}<span class="etiquette tech">{{ x.categorie }}</span> <b>{{ x.id }}</b> {{ x.texte }}{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<div class="encart">
+  <p>ET1 figure à droite alors qu'il parle de places, parce qu'aucun utilisateur ne le demande comme une fonction : c'est une propriété que toutes les fonctions de vente doivent garantir ensemble. Il se vérifie par un test technique et se règle dans la base de données, ce qui en fait la contrainte qui a désigné l'UC à risque (partie 4).</p>
+</div>
+
+<h1 id="y">3. Le Y du projet</h1>
+<figure>
+  <img src="{{ uml('y-2tup') }}" style="width:168mm">
+  <figcaption>Figure 2. Processus en Y de {{ e.projet }} et place des livrables du TP1 (source : uml/y-2tup.puml)</figcaption>
+</figure>
+
+<h2>3.1 Place des livrables du TP1</h2>
+<table>
+  <thead><tr><th>Livrable</th><th>Étape du Y</th><th>Branche</th><th>Moment</th></tr></thead>
+  <tbody>
+    <tr><td>Vision en cinq lignes, acteurs</td><td>Étude préliminaire</td><td>tronc commun, avant la séparation</td><td>phase d'étude préliminaire, jalon Vision</td></tr>
+    <tr><td>Diagramme de cas d'utilisation, priorisation, un ticket et une branche par UC</td><td>Capture des besoins fonctionnels</td><td>fonctionnelle</td><td>étude préliminaire</td></tr>
+    <tr><td>Fiche de l'UC2, classes d'analyse (frontière, contrôle, entité)</td><td>Analyse</td><td>fonctionnelle</td><td>It1</td></tr>
+    <tr><td>Exigences techniques ET1 à ET6, choix de la pile (NestJS, PostgreSQL, Angular)</td><td>Capture des besoins techniques</td><td>technique</td><td>étude préliminaire et It1</td></tr>
+    <tr><td>Architecture de base : route de bout en bout de l'UC2 (contrôleur, service, accès aux données) et premier test dans la CI</td><td>Conception générique (prototype d'architecture)</td><td>technique</td><td>It1, jalon Architecture de base, tag <code>v0.1-elaboration</code></td></tr>
+    <tr><td>Classes et diagramme de séquence de l'UC2</td><td>Conception préliminaire, puis conception détaillée</td><td>milieu</td><td>It1 et It2</td></tr>
+    <tr><td>Implémentation en couches, tests unitaires, test d'intégration du scénario nominal</td><td>Codage et tests</td><td>milieu</td><td>It1 et It2</td></tr>
+    <tr><td>Revue croisée par une autre équipe</td><td>Recette</td><td>milieu</td><td>fin de It2, avant le jalon Version bêta</td></tr>
+  </tbody>
+</table>
+
+<h2>3.2 Où les deux branches fusionnent</h2>
+<p>La fusion se fait à la conception préliminaire. Jusque-là, les deux branches avancent chacune de son côté : on peut écrire les cas d'utilisation sans savoir que la base sera PostgreSQL, et monter la CI sans connaître la règle de tenue de 5 minutes.</p>
+<p>Pour {{ e.projet }}, la fusion a lieu pendant l'itération 1, au moment où la séquence d'analyse de l'UC2 (le voyageur demande des places, le système les tient, la passerelle confirme le paiement) est répartie sur les couches de l'architecture de base. La demande arrive dans <code>ReservationController</code>, les règles de tenue et de paiement vivent dans <code>ReservationService</code> et <code>PaiementService</code>, et la prise de places devient l'UPDATE conditionnel de <code>DepartRepository</code>. Dans le dépôt, cette fusion correspond à la pull request qui branche le modèle de l'UC2 sur la route de bout en bout livrée par la branche technique.</p>
+<p>Le Y est repris à chaque itération : l'UC2 le traverse en It1, l'UC4 et l'UC5 en It2, l'UC3 et l'UC6 en It3. Le cours décrit une itération 1 qui développe des fonctions et intègre les outils, puis une itération 2 centrée sur l'architecture, prototype de la réalisation technique. Nous avons regroupé ces deux objectifs dans It1, parce que notre risque numéro 1 est technique : tant que la prise de places concurrente n'est pas démontrée, construire d'autres fonctions sur cette architecture serait un pari.</p>
+
+<h1 id="contraintes">4. Contraintes techniques et UC à risque</h1>
+
+<h2>4.1 La contrainte qui a désigné l'UC à risque</h2>
+<p>Le choix de l'UC2 « Réserver et payer une place » vient de l'exigence ET1. Les 8 places d'un louage sont vendues par deux canaux en même temps : l'application, et le chauffeur qui encaisse en espèces à la station. Le chauffeur doit pouvoir remplir son louage sans attendre personne, et l'application ne doit jamais promettre une place déjà prise. Il faut donc un compteur unique, modifié de façon atomique par les deux canaux.</p>
+<p>Deux contraintes aggravent ce point. La confirmation du paiement ne vient pas du voyageur mais de la passerelle, par une notification serveur à serveur qui peut arriver en retard, en double, ou après l'expiration de la tenue (ET5). Et la demande se concentre sur les mêmes départs les veilles de week-end et de fêtes (ET2). Une erreur à ce niveau se corrige dans le schéma de la base, les transactions et le contrat d'intégration, donc tard et cher si on la découvre en construction. C'est pour cela que l'UC2 a la note maximale en risque et en impact sur l'architecture, et qu'il est traité dès l'élaboration.</p>
+<p>L'élaboration a servi à valider quatre décisions sur du code qui tourne :</p>
+<ul>
+  <li>la prise de places par un seul <code>UPDATE … WHERE places_occupees + n &lt;= capacite</code>, doublé d'une contrainte <code>CHECK</code> en base ;</li>
+  <li>la tenue de 5 minutes, avec une tâche planifiée qui rend les places non payées ;</li>
+  <li>le traitement idempotent des notifications de paiement, grâce à une clé unique sur l'identifiant de transaction ;</li>
+  <li>la passerelle cachée derrière l'interface <code>PaymentGateway</code>, avec un simulateur pour les tests sans réseau.</li>
+</ul>
+<p>Le jalon Architecture de base n'est accordé que si le test de 50 réservations simultanées sur la dernière place passe dans la CI. Ce test a d'ailleurs trouvé un vrai défaut pendant le Sprint 1 (BUG1 dans JIRA) : la première version lisait le compteur puis l'écrivait en deux requêtes.</p>
+
+<h2>4.2 Et si l'application devait fonctionner hors ligne sur mobile ?</h2>
+<p>Imaginons que l'application du chauffeur doive marcher sans réseau, ce qui arrive dans une station saturée aux heures de pointe. Le compteur unique en base n'est plus joignable au moment où le chauffeur encaisse un passager. On ne peut plus empêcher la survente par une transaction : il faut l'éviter par une règle de partage, ou la résoudre après coup.</p>
+<p>Voici ce que nous aurions changé.</p>
+<ol>
+  <li>L'UC à risque. Ce serait l'UC4 « Gérer le chargement du louage » et un cas technique de synchronisation, puisque c'est là que deux vérités peuvent diverger. L'UC2 resterait important mais ne serait plus le plus incertain.</li>
+  <li>La règle métier. Le serveur attribuerait au chauffeur un quota de places vendables hors ligne, par exemple 3 sur 8, et ne proposerait en ligne que les autres. Reconnecté, le chauffeur pourrait demander des places supplémentaires. Sans quota, il faudrait accepter la survente puis rembourser le dernier arrivé, ce qui est pire pour le voyageur.</li>
+  <li>L'architecture. Base locale sur le téléphone (IndexedDB ou SQLite), journal des opérations en attente avec un identifiant unique par opération, API de synchronisation idempotente, serveur seul arbitre en cas de conflit.</li>
+  <li>Le billet. Le chauffeur vérifierait le QR code sans réseau grâce à une signature asymétrique : le téléphone garde la clé publique, le serveur seul détient la clé privée. Les scans seraient remontés à la synchronisation suivante.</li>
+  <li>Les tests et le jalon Architecture de base. Le test décisif deviendrait la simulation de coupures : deux appareils qui vendent hors ligne, des opérations rejouées en double, une synchronisation interrompue. Le Y garderait sa forme, mais la branche technique s'allongerait et l'élaboration avec elle.</li>
+</ol>
+<table>
+  <thead><tr><th style="width:24%">Point</th><th>{{ e.projet }} actuel (web connecté)</th><th>Variante mobile hors ligne</th></tr></thead>
+  <tbody>
+    <tr><td>UC à risque</td><td>UC2 Réserver et payer une place</td><td>UC4 Gérer le chargement, et la synchronisation</td></tr>
+    <tr><td>Garantie anti-survente</td><td>UPDATE conditionnel atomique et contrainte CHECK</td><td>Quota de places par canal, arbitrage par le serveur</td></tr>
+    <tr><td>Données côté client</td><td>Billet mis en cache, rien d'autre</td><td>Base locale et journal d'opérations en attente</td></tr>
+    <tr><td>Vérification du billet</td><td>Requête au serveur (jeton HMAC)</td><td>Signature asymétrique vérifiée sur le téléphone</td></tr>
+    <tr><td>Alerte de départ imminent</td><td>Déclenchée au passage à 6/8</td><td>Retardée jusqu'à la synchronisation des ventes du chauffeur</td></tr>
+    <tr><td>Test qui conditionne le jalon Architecture de base</td><td>50 réservations simultanées sur la dernière place</td><td>Coupures réseau, rejeu, synchronisations concurrentes</td></tr>
+  </tbody>
+</table>
+
+{% endblock %}

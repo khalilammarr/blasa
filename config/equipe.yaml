@@ -1,0 +1,29 @@
+# Seul fichier à modifier pour personnaliser les deux rendus.
+# Remplacez les noms, puis relancez : python3 scripts/build.py
+# Le script refuse de produire les PDF finaux tant qu'un nom contient « à renseigner »
+# (sauf avec l'option --brouillon).
+
+projet: "Blasa"
+sous_titre: "Réservation et paiement de places en louage"
+etablissement: "INSAT"
+module: "Processus unifiés et approches agiles"
+enseignante: "Hajer Taktak"
+annee_universitaire: "2026-2027"
+classe: ""            # ex. « RT4 Groupe 1 » ; laissé vide, la ligne n'apparaît pas
+date_document: "2026-11-29"
+depot_github: ""      # ex. « https://github.com/equipe/blasa » ; laissé vide, la ligne n'apparaît pas
+cle_jira: "BLS"
+
+membres:
+  - id: m1
+    nom: "Membre 1 (à renseigner)"
+    role: "Product Owner"
+  - id: m2
+    nom: "Membre 2 (à renseigner)"
+    role: "Scrum Master"
+  - id: m3
+    nom: "Membre 3 (à renseigner)"
+    role: "Developer (back-end)"
+  - id: m4
+    nom: "Membre 4 (à renseigner)"
+    role: "Developer (front-end)"

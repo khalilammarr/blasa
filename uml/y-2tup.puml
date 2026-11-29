@@ -1,0 +1,89 @@
+@startuml y-2tup
+!include _style.iuml
+title Le Y (2TUP) de Blasa et la place des livrables du TP1
+skinparam defaultFontSize 15
+skinparam NoteFontSize 14
+skinparam nodesep 30
+skinparam ranksep 30
+skinparam RectangleFontStyle bold
+
+rectangle "Contraintes\nfonctionnelles" as CF #ffffff;line.dashed
+rectangle "Contraintes\ntechniques" as CTE #ffffff;line.dashed
+
+rectangle "Étude préliminaire" as EP #eef1f5
+
+rectangle "<size:11><color:#2f5d9a>BRANCHE FONCTIONNELLE</color></size>\nCapture des besoins\nfonctionnels" as CBF #dce9f9
+rectangle "Analyse" as AN #dce9f9
+
+rectangle "<size:11><color:#a35a1f>BRANCHE TECHNIQUE</color></size>\nCapture des besoins\ntechniques" as CBT #f9e3cf
+rectangle "Conception\ngénérique" as CG #f9e3cf
+
+rectangle "<size:11><color:#2e6b39>BRANCHE DU MILIEU</color></size>\nConception préliminaire\n<color:#a12a2a>FUSION DES BRANCHES</color>" as CP #d9eedc;line:a12a2a;line.bold
+rectangle "Conception détaillée" as CD #d9eedc
+rectangle "Codage et tests" as CT #d9eedc
+rectangle "Recette" as RE #d9eedc
+
+CF -down-> EP
+CTE -down-> EP
+EP -down-> CBF
+EP -down-> CBT
+CBF -down-> AN
+CBT -down-> CG
+AN -down-> CP
+CG -down-> CP
+CP -down-> CD
+CD -down-> CT
+CT -down-> RE
+
+note left of EP
+  <b>Vision</b> (5 lignes),
+  acteurs · jalon Vision
+end note
+
+note left of CBF
+  <b>Cas d'utilisation</b> :
+  6 UC, UC2 à risque,
+  priorisation
+end note
+
+note left of AN
+  Classes d'analyse
+  et séquence système
+  de l'UC2
+end note
+
+note right of CBT
+  <b>Exigences</b>
+  <b>techniques</b> ET1 à ET6,
+  choix de la pile
+end note
+
+note right of CG
+  <b>Architecture de base</b> :
+  route de bout en bout
+  de l'UC2 et 1er test CI
+  <i>jalon Architecture</i>
+end note
+
+note right of CP
+  Classes de l'UC2
+  projetées sur
+  les couches
+end note
+
+note left of CD
+  Classes et séquence
+  de l'UC2
+end note
+
+note right of CT
+  <b>Tests</b> unitaires et
+  d'intégration, test de
+  concurrence en CI
+end note
+
+note left of RE
+  <b>Revue croisée</b>,
+  acceptation par le PO
+end note
+@enduml

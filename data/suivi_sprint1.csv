@@ -1,0 +1,8 @@
+jour,date,restant,perimetre,evenement
+J1,2026-11-23,22,22,Sprint Planning : 22 points engagés
+J2,2026-11-24,19,22,T1 terminée (3)
+J3,2026-11-25,18,24,BUG1 ajouté (+2) ; US02 terminée (3)
+J4,2026-11-26,15,24,US08 terminée (3)
+J5,2026-11-27,15,24,aucune story terminée
+J6,2026-11-28,13,24,BUG1 corrigé (2)
+J7,2026-11-29,5,24,US05 terminée (8) ; US03 non terminée

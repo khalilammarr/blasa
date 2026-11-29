@@ -1,0 +1,51 @@
+# Exigences du pilote, partagées par le rendu TP1-suite et le rendu TP2.
+# verifie_par : stories, tâches ou critères qui démontrent l'exigence.
+
+fonctionnelles:
+  - id: EF1
+    texte: "Le voyageur consulte les départs en chargement d'une ligne, avec les places restantes et le tarif."
+    verifie_par: "US03, US04"
+  - id: EF2
+    texte: "Le voyageur réserve de 1 à 4 places ; elles sont tenues 5 minutes pendant le paiement."
+    verifie_par: "US05"
+  - id: EF3
+    texte: "Le voyageur paie en ligne et reçoit un billet à QR code."
+    verifie_par: "US06, US07"
+  - id: EF4
+    texte: "Le voyageur reçoit un SMS quand son louage atteint 6 places occupées sur 8."
+    verifie_par: "US12"
+  - id: EF5
+    texte: "Le voyageur annule avant l'alerte de départ imminent et il est remboursé."
+    verifie_par: "US13"
+  - id: EF6
+    texte: "Le chauffeur ouvre un départ, ajoute les passagers qui paient en espèces, scanne les billets et déclare le départ."
+    verifie_par: "US08, US09, US10, US11"
+  - id: EF7
+    texte: "Le gestionnaire gère les lignes, les tarifs réglementés et le tour de rôle des louages."
+    verifie_par: "US14, US15"
+
+techniques:
+  - id: ET1
+    categorie: "Intégrité"
+    texte: "Aucune place n'est vendue deux fois, même quand une réservation en ligne et une vente en espèces portent sur la dernière place au même instant. Vérifié dans la CI par 50 réservations simultanées : une seule réussit."
+    verifie_par: "US05 (critère 2), US09 (critère 2)"
+  - id: ET2
+    categorie: "Performance"
+    texte: "La prise de places répond en moins de 500 ms au 95e centile avec 200 voyageurs actifs sur la même ligne, situation des veilles de fêtes. Mesuré par un test de charge avant le jalon Version bêta."
+    verifie_par: "US09 (sous-tâche test de charge)"
+  - id: ET3
+    categorie: "Plateforme"
+    texte: "Application web progressive (PWA) utilisable sur un smartphone Android d'entrée de gamme, écran de 360 px, réseau 3G ; premier chargement inférieur à 1 Mo ; interface en français et en arabe, de droite à gauche en arabe."
+    verifie_par: "US03 (critères 3 et 4), US10 (critère 3), DoD"
+  - id: ET4
+    categorie: "Sécurité"
+    texte: "Les données de carte ne passent jamais par Blasa : le paiement se fait sur la page de la passerelle. Notifications de paiement vérifiées par signature, QR codes signés, HTTPS partout. Données personnelles traitées selon la loi organique n° 2004-63 du 27 juillet 2004."
+    verifie_par: "US06 (critère 4), US07 (critère 2), T3"
+  - id: ET5
+    categorie: "Intégration"
+    texte: "Passerelle de paiement (API REST et notification serveur à serveur) et passerelle SMS. Chaque intégration passe par une interface (PaymentGateway, SmsSender) pour être remplacée par un simulateur dans les tests."
+    verifie_par: "US06, US12"
+  - id: ET6
+    categorie: "Disponibilité"
+    texte: "Service disponible à 99,5 % de 5 h à 22 h ; base sauvegardée chaque jour ; journal d'audit de chaque mouvement de places (qui, quand, quel canal)."
+    verifie_par: "T3, US09 (sous-tâche journal d'audit)"

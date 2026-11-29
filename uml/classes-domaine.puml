@@ -1,0 +1,107 @@
+@startuml classes-domaine
+!include _style.iuml
+title Blasa : modèle du domaine
+hide empty methods
+skinparam nodesep 45
+skinparam ranksep 45
+
+enum StatutDepart {
+  EN_CHARGEMENT
+  COMPLET
+  PARTI
+}
+
+enum StatutReservation {
+  TENUE
+  CONFIRMEE
+  EMBARQUEE
+  ANNULEE
+  EXPIREE
+  ABSENTE
+}
+
+class Station {
+  nom : String
+  ville : String
+}
+
+class Ligne {
+  villeArrivee : String
+  tarifMillimes : int
+}
+
+class Louage {
+  immatriculation : String
+  capacite : int = 8
+}
+
+class Chauffeur {
+  nom : String
+  telephone : String
+}
+
+class Depart {
+  capacite : int = 8
+  placesOccupees : int
+  statut : StatutDepart
+  rangDansLeTour : int
+  ouvertA : DateTime
+  partiA : DateTime [0..1]
+  --
+  prendrePlaces(n : int) : boolean
+  libererPlaces(n : int)
+}
+
+class Voyageur {
+  telephone : String
+}
+
+class Reservation {
+  nbPlaces : int {1..4}
+  statut : StatutReservation
+  montantMillimes : int
+  expireA : DateTime
+}
+
+class VenteStation {
+  nbPlaces : int
+  montantMillimes : int
+  annuleeA : DateTime [0..1]
+}
+
+class Paiement {
+  transactionId : String {unique}
+  montantMillimes : int
+  statut : String
+}
+
+class Billet {
+  jetonQr : String
+  emisA : DateTime
+  scanneA : DateTime [0..1]
+}
+
+Station "1" -- "*" Ligne : dessert >
+Ligne "1" -- "*" Depart
+Louage "1" -- "*" Depart
+Chauffeur "1" -- "1" Louage : conduit >
+Depart "1" *-- "*" Reservation
+Depart "1" *-- "*" VenteStation
+Voyageur "1" -- "*" Reservation : effectue >
+Reservation "1" -- "0..1" Paiement
+Reservation "1" -- "0..1" Billet
+
+note right of Depart
+  <b>Invariant</b> : placesOccupees =
+  places des réservations TENUE, CONFIRMEE, EMBARQUEE
+  + places des ventes à la station non annulées,
+  et 0 <= placesOccupees <= capacite.
+  Garanti en base par un UPDATE conditionnel
+  et une contrainte CHECK.
+end note
+
+note bottom of Paiement
+  Montants en millimes (1 DT = 1000 millimes)
+  pour éviter les erreurs d'arrondi.
+end note
+@enduml

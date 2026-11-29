@@ -1,0 +1,125 @@
+{% set S = planning.sprints %}
+# Guide JIRA du projet {{ e.projet }}
+
+Fichier généré par `scripts/build.py` : modifiez `data/` ou `config/`, puis relancez le build.
+
+Ce guide met en place dans JIRA exactement ce que décrit le rendu TP2. La consigne du TP exige que le document et le projet JIRA soient cohérents. Si vous faites autrement à une étape, reportez-le dans `data/` et relancez le build.
+
+## 1. Créer le site et le projet
+
+1. Créez un site JIRA Cloud gratuit (plan Free, jusqu'à 10 utilisateurs). La personne qui crée le site en est l'administrateur : ce doit être le Scrum Master, car l'import CSV demande ce droit.
+2. Créez un projet avec le modèle **Scrum**, de type **géré par l'entreprise** (company-managed). Le type « géré par l'équipe » n'accepte pas l'import qui garde la hiérarchie Epic → Story → Sous-tâche.
+3. Nom : `{{ e.projet }}`, clé : `{{ e.cle_jira }}`.
+4. Invitez les membres :
+{% for m in e.membres %}
+   - {{ m.nom }} ({{ m.role }})
+{% endfor %}
+5. Paramètres du tableau (Board settings) :
+   - Colonnes : To Do, In Progress, Done (valeurs par défaut du modèle Scrum).
+   - Estimation : Story Points.
+   - Filtres rapides : un par membre (`assignee = …`).
+6. Créez les versions (Releases), qui portent les jalons du Processus unifié :
+{% for s in S if s.tag %}
+   - `{{ s.tag }}`, date de fin {{ s.fin }} (jalon {{ s.jalon }})
+{% endfor %}
+
+## 2. Importer le Product Backlog
+
+Fichier : `jira/blasa-import-jira.csv` (UTF-8, séparateur virgule). Il contient {{ compte_jira.epics }} epics, {{ compte_jira.stories }} stories, {{ compte_jira.tasks }} tasks et {{ compte_jira.subtasks }} sous-tâches. Les parents sont placés avant leurs enfants et référencés par leur `Issue Id`, comme l'exige l'importateur.
+
+Chemin : Paramètres (roue dentée) → Système → *External System Import* (sous « Import and export ») → *Switch to the old experience* si l'option est proposée → **CSV**.
+
+1. Choisissez le fichier. Dans les réglages avancés, vérifiez l'encodage **UTF-8** et le séparateur **,**.
+2. Projet cible : `{{ e.projet }}` ({{ e.cle_jira }}).
+3. Correspondance des colonnes :
+
+| Colonne du CSV | Champ JIRA |
+|---|---|
+| Issue Id | Issue Id |
+| Parent | Parent (ou Parent Id) |
+| Issue Type | Issue Type |
+| Summary | Summary |
+| Description | Description |
+| Priority | Priority |
+| Story Points | le champ d'estimation proposé : « Story Points » ou « Story point estimate » selon le site |
+| Labels (les deux colonnes) | Labels |
+
+4. Correspondance des valeurs : `Epic` → Epic, `Story` → Story, `Task` → Tâche (Task), `Sub-task` → Sous-tâche (Sub-task) ; priorités `Highest`, `High`, `Medium`, `Low` vers les priorités du même nom.
+5. Lancez l'import et téléchargez le journal.
+
+Après l'import, vérifiez dans la vue Backlog :
+
+- les {{ compte_jira.epics }} epics apparaissent dans le panneau Epics, et chaque story ou task est rattachée à la sienne ;
+- chaque story a ses sous-tâches ;
+- les story points s'affichent sur les stories et les tasks (AM1 n'en a pas, c'est voulu) ;
+- l'ordre du backlog suit le rang de la section 2.3 du TP2.
+
+Si le lien Parent ne s'est pas fait, l'administrateur doit vérifier que les sous-tâches sont activées (Paramètres → Tickets → Sous-tâches). Si le champ Story Points n'apparaît pas sur les tasks, ajoutez ce type de ticket au contexte du champ.
+
+Sans droit d'administrateur, créez les tickets à la main à partir du tableau de la section 2.3 et des tableaux de la section 3.3 du TP2. Comptez environ une heure.
+
+## 3. Assigner les tickets
+
+| Ticket | Responsable | Sprint prévu |
+|---|---|---|
+{% for it in items_ordonnes %}
+| {{ it.id }} · {{ it.titre }} | {{ membres[it.assignee].nom }} | {{ ('Sprint ' ~ it.sprint[1:]) if it.sprint else 'Backlog' }} |
+{% endfor %}
+
+Les responsables des sous-tâches figurent entre parenthèses dans les tableaux de la section 3.3 du TP2 (PO, SM, BE, FE). Le PO est rapporteur (Reporter) de toutes les stories.
+
+## 4. Créer les sprints
+
+Dans la vue Backlog, créez les sprints suivants. Pour remplir un sprint, filtrez sur l'étiquette (`labels = planif-S1`), sélectionnez les tickets et glissez-les dans le sprint. Les sous-tâches suivent leur parent.
+
+| Sprint | Début | Fin | Objectif (Sprint Goal) | Points |
+|---|---|---|---|---|
+{% for s in S %}
+| {{ s.nom }} | {{ s.debut }} | {{ s.fin }} | {{ s.objectif }} | {{ stats[s.id].engage }} |
+{% endfor %}
+
+Attention : US03 a l'étiquette `planif-S1`. Elle n'est pas terminée au Sprint 1 ; à la clôture du sprint, JIRA propose de la déplacer vers le Sprint 2.
+
+## 5. Créer les bugs au bon moment
+
+Les bugs ne sont pas dans le CSV. Créez-les le jour indiqué, pour que JIRA enregistre l'ajout de périmètre.
+
+{% for b in backlog.bugs %}
+- **{{ b.id }} · {{ b.titre }}** : type Bug, epic {{ b.epic }}, priorité {{ b.priorite }}, {{ b.points }} story point{{ 's' if b.points > 1 }}, assigné à {{ membres[b.assignee].nom }}. Créé le {{ b.ajoute_le }}, dans le sprint {{ b.sprint[1:] }}{% if b.id == 'BUG1' %} (ajouté au sprint en cours ; JIRA prévient que le périmètre change : confirmez){% else %} (créé pendant la Sprint Review du Sprint 1, placé dans le Sprint 2){% endif %}. Description : {{ b.description }}
+{% endfor %}
+
+## 6. Faire vivre le Sprint 1 dans JIRA
+
+JIRA construit le Burndown et le Sprint Report à partir des dates réelles de lancement et de transition des tickets. On ne peut pas antidater un mouvement. Deux façons d'obtenir un projet JIRA cohérent avec le document :
+
+1. Rejouer le sprint sur une semaine réelle : lancez le Sprint 1 un lundi et passez chaque ticket en Done le jour indiqué ci-dessous.
+2. Mener le sprint à votre rythme, puis reporter vos vrais relevés dans `data/suivi_sprint1.csv` et les résultats dans `data/backlog.yaml` (`resultat_s1`). Le build recalcule les tableaux et les graphiques, et refuse les données incohérentes.
+
+Relevé utilisé par le document :
+
+| Jour | Date | Restant | Périmètre | Événement |
+|---|---|---|---|---|
+{% for r in suivi %}
+| {{ r.jour }} | {{ r.date }} | {{ r.restant }} | {{ r.perimetre }} | {{ r.evenement }} |
+{% endfor %}
+
+Le jour de la Sprint Review, cliquez sur *Complete sprint* et déplacez US03 vers le Sprint 2. Lancez ensuite le Sprint 2 avec son objectif.
+
+## 7. Rapports et captures pour le document
+
+Dans le menu du projet, ouvrez **Rapports** : Burndown Chart, Sprint Report, Velocity Chart. La vue **Timeline** donne la roadmap des epics.
+
+Placez vos captures dans `captures/` sous ces noms exacts (PNG ou JPG) : le build les ajoute en annexe du TP2.
+
+| Fichier | Contenu |
+|---|---|
+| `jira-backlog.png` | Vue Backlog avec les sprints planifiés |
+| `jira-tableau.png` | Tableau Scrum pendant le Sprint 1 |
+| `jira-timeline.png` | Timeline (roadmap) |
+| `jira-burndown.png` | Burndown Chart du Sprint 1 |
+| `jira-sprint-report.png` | Sprint Report du Sprint 1 |
+| `jira-velocity.png` | Velocity Chart |
+
+## 8. Relier GitHub
+
+Installez l'application *GitHub for Jira* depuis la page des applications de JIRA et connectez le dépôt. Mettez la clé du ticket dans le nom de la branche et dans les commits, par exemple `feature/{{ e.cle_jira }}-12-reserver-places` et `{{ e.cle_jira }}-12 prise de places atomique`. La branche, les commits et la pull request s'affichent alors sur le ticket.

@@ -1,0 +1,36 @@
+@startuml sequence-uc2-reserver
+!include _style.iuml
+title UC2 (1/2) : réserver et ouvrir le paiement
+autonumber
+skinparam defaultFontSize 13
+hide footbox
+
+actor Voyageur as V
+participant "PWA" as PWA
+box "API NestJS" #f7f9fc
+  participant "Reservation\nController" as RC
+  participant "Reservation\nService" as RS
+  participant "Depart\nRepository" as DR
+  participant "Paiement\nService" as PS
+end box
+database PostgreSQL as DB
+participant "Passerelle\nde paiement" as EXT
+
+V -> PWA : choisit 2 places\nsur le départ 42
+PWA -> RC : POST /departs/42/reservations\n{nbPlaces: 2}
+RC -> RS : reserver(42, 2, voyageur)
+RS -> DR : prendrePlaces(42, 2)
+DR -> DB : UPDATE depart\nSET places_occupees = places_occupees + 2\nWHERE id = 42 AND statut = 'EN_CHARGEMENT'\nAND places_occupees + 2 <= capacite
+alt une ligne modifiée : places disponibles
+  RS -> DB : INSERT reservation\n(TENUE, expire_a = now() + 5 min)
+  note right of RS : UPDATE et INSERT\ndans la même transaction
+  RS -> PS : ouvrirSession(reservation)
+  PS -> EXT : créer le paiement\n(montant, URL de retour)
+  EXT --> PS : URL de la page de paiement
+  RC --> PWA : 201 {reservationId,\nexpireA, urlPaiement}
+  PWA --> V : redirection vers\nla page de paiement
+else aucune ligne modifiée : complet ou départ parti
+  RC --> PWA : 409 « complet »
+  PWA --> V : « plus de place,\nvoir le départ suivant »
+end
+@enduml

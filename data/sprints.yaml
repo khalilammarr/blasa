@@ -1,0 +1,57 @@
+# Calendrier Scrum de Blasa, aligné sur les phases du Processus unifié (TP1).
+# Un sprint = une semaine, du lundi au dimanche.
+
+etude_preliminaire:
+  debut: "2026-11-16"
+  fin: "2026-11-22"
+  jalon: "Vision"
+  livrables: "vision, acteurs, cas d'utilisation, priorisation, Product Backlog initial"
+
+sprints:
+  - id: S1
+    nom: "BLS Sprint 1"
+    debut: "2026-11-23"
+    fin: "2026-11-29"
+    phase_up: "Élaboration"
+    iteration_up: "It1"
+    objectif: "Un voyageur peut réserver des places sur un départ ouvert par un chauffeur, et aucune place ne peut être attribuée deux fois."
+    jalon: "Architecture de base"
+    tag: "v0.1-elaboration"
+    statut: "termine"
+  - id: S2
+    nom: "BLS Sprint 2"
+    debut: "2026-11-30"
+    fin: "2026-12-06"
+    phase_up: "Construction"
+    iteration_up: "It2"
+    objectif: "Un voyageur choisit un départ dans la liste, paie en ligne et obtient un billet à QR code."
+    jalon: ""
+    tag: ""
+    statut: "a_venir"
+  - id: S3
+    nom: "BLS Sprint 3"
+    debut: "2026-12-07"
+    fin: "2026-12-13"
+    phase_up: "Construction"
+    iteration_up: "It2"
+    objectif: "La station et l'application partagent le même compteur de places : vente en espèces, scan des billets et alerte SMS de départ imminent."
+    jalon: "Version bêta"
+    tag: "v0.2-construction"
+    statut: "a_venir"
+  - id: S4
+    nom: "BLS Sprint 4"
+    debut: "2026-12-14"
+    fin: "2026-12-20"
+    phase_up: "Transition"
+    iteration_up: "It3"
+    objectif: "La ligne pilote est exploitable : départ déclaré, annulation remboursée, lignes et tarifs administrés, places mises à jour en direct, version déployée."
+    jalon: "Produit livré"
+    tag: "v1.0-pilote"
+    statut: "a_venir"
+
+# Capacité en heures par semaine (étudiants en parallèle des cours).
+capacite_heures:
+  m1: 4    # PO : affinage, recette, revue ; ne code pas
+  m2: 5    # SM : facilitation + 50 % de son temps sur la CI et le déploiement
+  m3: 10
+  m4: 10

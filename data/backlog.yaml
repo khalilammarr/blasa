@@ -1,0 +1,460 @@
+# Product Backlog de Blasa : source unique du document TP2 et de l'import JIRA.
+# Ordre des items = rang dans le Product Backlog.
+# points : échelle de Fibonacci (1, 2, 3, 5, 8, 13). Les sous-tâches ne portent pas de points :
+# JIRA ne les compte pas dans le Burndown, seule la story parente compte.
+# priorite : valeurs JIRA (Highest, High, Medium, Low).
+# sprint : S1 à S4, ou "" si l'item reste dans le Product Backlog.
+
+epics:
+  - id: EP1
+    titre: "Socle technique et sécurité"
+    uc: ""
+    description: "Dépôt, intégration continue, comptes et déploiement. Sans ce socle, aucune autre story ne peut être livrée."
+  - id: EP2
+    titre: "Consultation des départs"
+    uc: "UC1"
+    description: "Voir les louages en chargement sur une ligne et leurs places restantes."
+  - id: EP3
+    titre: "Réservation et paiement"
+    uc: "UC2"
+    description: "Réserver, tenir les places pendant le paiement, payer en ligne, recevoir un billet. Contient l'UC à risque."
+  - id: EP4
+    titre: "Chargement à la station"
+    uc: "UC4, UC5"
+    description: "Côté chauffeur : ouvrir un départ, vendre en espèces, scanner les billets, déclarer le départ."
+  - id: EP5
+    titre: "Notifications"
+    uc: "UC2, UC5"
+    description: "Alerte SMS de départ imminent envoyée aux voyageurs qui ont réservé."
+  - id: EP6
+    titre: "Annulation et remboursement"
+    uc: "UC3"
+    description: "Annuler une réservation dans le délai autorisé et être remboursé."
+  - id: EP7
+    titre: "Administration de la station"
+    uc: "UC6"
+    description: "Lignes, tarifs réglementés, tour de rôle des louages, statistiques."
+
+items:
+  # ---------------------------------------------------------------- Sprint 1
+  - id: T1
+    type: Task
+    epic: EP1
+    titre: "Initialiser le dépôt, les projets NestJS et Angular et la CI"
+    histoire: "Mettre en place le dépôt GitHub, les squelettes NestJS (API) et Angular (PWA) et un pipeline d'intégration continue qui exécute les tests à chaque pull request."
+    points: 3
+    priorite: Highest
+    moscow: Must
+    sprint: S1
+    assignee: m2
+    resultat_s1: done
+    criteres:
+      - "Une pull request vers main déclenche le lint, les tests unitaires et les tests d'intégration (PostgreSQL en conteneur de service) dans GitHub Actions."
+      - "La branche main est protégée : on n'y fusionne que par pull request relue, avec une CI verte."
+      - "Un premier test automatisé passe dans la CI."
+    taches:
+      - {titre: "Créer le dépôt, la convention de branches et le modèle de pull request", assignee: m2}
+      - {titre: "Écrire le workflow GitHub Actions avec un service PostgreSQL", assignee: m2}
+      - {titre: "Générer les squelettes NestJS et Angular", assignee: m3}
+
+  - id: US02
+    type: Story
+    epic: EP1
+    titre: "Connexion du chauffeur"
+    histoire: "En tant que chauffeur, je souhaite me connecter avec le compte créé par le gestionnaire de station afin d'accéder aux fonctions de chargement de mon louage."
+    points: 3
+    valeur: 6
+    priorite: High
+    moscow: Must
+    sprint: S1
+    assignee: m4
+    resultat_s1: done
+    criteres:
+      - "Étant donné un compte chauffeur créé par le gestionnaire, quand le chauffeur saisit son numéro de téléphone et son mot de passe, alors il arrive sur l'écran de chargement de son louage."
+      - "Étant donné cinq échecs de connexion consécutifs, alors le compte est bloqué pendant 15 minutes."
+      - "Étant donné un utilisateur connecté en tant que voyageur, quand il appelle une route réservée aux chauffeurs, alors il reçoit un refus (HTTP 403)."
+    taches:
+      - {titre: "API d'authentification (JWT) et rôle chauffeur", assignee: m3}
+      - {titre: "Écran de connexion du chauffeur", assignee: m4}
+      - {titre: "Blocage après cinq échecs et tests unitaires", assignee: m3}
+
+  - id: US08
+    type: Story
+    epic: EP4
+    titre: "Ouvrir un départ"
+    histoire: "En tant que chauffeur, je souhaite ouvrir un départ quand mon louage arrive à son tour de chargement afin de permettre aux voyageurs d'y réserver une place."
+    points: 3
+    valeur: 8
+    priorite: Highest
+    moscow: Must
+    sprint: S1
+    assignee: m4
+    resultat_s1: done
+    reference: true
+    criteres:
+      - "Étant donné un chauffeur connecté dont le louage est en tête du tour de rôle, quand il ouvre un départ, alors le départ apparaît sur la ligne avec 8 places libres."
+      - "Étant donné un chauffeur qui a déjà un départ ouvert, quand il tente d'en ouvrir un second, alors l'opération est refusée."
+      - "Étant donné un chauffeur qui n'est pas en tête du tour, quand il tente d'ouvrir un départ, alors un message lui indique sa position dans la file."
+    taches:
+      - {titre: "Route POST /departs avec contrôle du tour de rôle", assignee: m3}
+      - {titre: "Écran chauffeur « Ouvrir un départ »", assignee: m4}
+      - {titre: "Tests unitaires de la règle « un seul départ ouvert par chauffeur »", assignee: m3}
+
+  - id: US05
+    type: Story
+    epic: EP3
+    titre: "Réserver 1 à 4 places"
+    histoire: "En tant que voyageur, je souhaite réserver de 1 à 4 places dans un louage en chargement afin d'être sûr de partir avec lui."
+    points: 8
+    valeur: 10
+    priorite: Highest
+    moscow: Must
+    sprint: S1
+    assignee: m3
+    resultat_s1: done
+    criteres:
+      - "Étant donné un départ ouvert avec 3 places libres, quand je réserve 2 places, alors ces places sont tenues à mon nom pendant 5 minutes et le départ affiche 1 place libre."
+      - "Étant donné un départ avec 1 seule place libre, quand 50 demandes d'une place arrivent au même instant, alors exactement une réussit et les 49 autres reçoivent la réponse « complet » (HTTP 409)."
+      - "Étant donné une tenue non payée, quand les 5 minutes sont écoulées, alors les places sont libérées et redeviennent réservables."
+      - "Je ne peux ni réserver plus de 4 places, ni réserver sur un départ complet ou parti."
+    taches:
+      - {titre: "Modèle Départ / Réservation et migration (contrainte CHECK sur le compteur)", assignee: m3}
+      - {titre: "Route POST /departs/{id}/reservations : contrôleur, service, dépôt", assignee: m3}
+      - {titre: "Prise de places par UPDATE conditionnel atomique", assignee: m3}
+      - {titre: "Tâche planifiée d'expiration des tenues (toutes les 30 s)", assignee: m3}
+      - {titre: "Test d'intégration : 50 requêtes simultanées sur la dernière place", assignee: m2}
+      - {titre: "Écran de réservation avec compte à rebours", assignee: m4}
+
+  - id: US03
+    type: Story
+    epic: EP2
+    titre: "Voir les départs d'une ligne"
+    histoire: "En tant que voyageur, je souhaite voir les louages en chargement sur une ligne avec leurs places restantes afin de choisir celui qui partira le plus tôt."
+    points: 5
+    valeur: 9
+    priorite: Highest
+    moscow: Must
+    sprint: S1
+    sprint_reporte: S2
+    assignee: m4
+    resultat_s1: not_done
+    criteres:
+      - "Étant donné la ligne Tunis → Sousse, quand je l'ouvre, alors je vois les départs en chargement dans l'ordre du tour de rôle, avec les places restantes (par exemple 3/8) et le tarif."
+      - "Un départ complet ou déjà parti n'est pas proposé à la réservation."
+      - "La page s'affiche en moins de 3 secondes sur une connexion 3G simulée."
+      - "L'écran est utilisable en français et en arabe, avec une mise en page de droite à gauche en arabe."
+    taches:
+      - {titre: "Route GET /lignes/{id}/departs", assignee: m3}
+      - {titre: "Écran de liste des départs (FR / AR)", assignee: m4}
+      - {titre: "Mesure du temps d'affichage sur 3G simulée", assignee: m4}
+
+  # ---------------------------------------------------------------- Sprint 2
+  - id: AM1
+    type: Task
+    epic: EP1
+    titre: "Amélioration (rétrospective S1) : relecture des pull requests sous 12 h"
+    histoire: "Action retenue à la rétrospective du Sprint 1 : ajouter au dépôt un modèle de pull request qui reprend la checklist de la Definition of Done, et appliquer la règle de relecture sous 12 heures."
+    points: 0
+    amelioration: true
+    priorite: Highest
+    moscow: Must
+    sprint: S2
+    assignee: m2
+    criteres:
+      - "Le modèle de pull request contient la checklist de la Definition of Done."
+      - "À la rétrospective du Sprint 2, aucune pull request n'a attendu plus de 12 heures sa première relecture."
+    taches: []
+
+  - id: US06
+    type: Story
+    epic: EP3
+    titre: "Payer la réservation en ligne"
+    histoire: "En tant que voyageur, je souhaite payer ma réservation en ligne afin de confirmer mes places sans faire la queue au guichet."
+    points: 8
+    valeur: 10
+    priorite: Highest
+    moscow: Must
+    sprint: S2
+    assignee: m3
+    criteres:
+      - "Étant donné des places tenues, quand je valide, alors je suis redirigé vers la page de la passerelle de paiement avec un montant égal au nombre de places multiplié par le tarif de la ligne."
+      - "Étant donné un paiement accepté, quand la notification signée de la passerelle arrive, alors la réservation passe à l'état « confirmée »."
+      - "Étant donné une notification reçue deux fois pour la même transaction, alors un seul billet est émis."
+      - "Étant donné une notification dont la signature est invalide, alors elle est rejetée (HTTP 401) et journalisée."
+      - "Étant donné un paiement confirmé après l'expiration de la tenue sur un départ devenu complet, alors le voyageur est remboursé automatiquement."
+    taches:
+      - {titre: "Adaptateur de passerelle derrière l'interface PaymentGateway, avec un simulateur pour les tests", assignee: m3}
+      - {titre: "Création de la session de paiement et redirection", assignee: m4}
+      - {titre: "Notification de paiement : vérification de signature et traitement idempotent", assignee: m3}
+      - {titre: "Paiement reçu après expiration : réattribution ou remboursement", assignee: m3}
+      - {titre: "Compte marchand de test et secrets dans GitHub", assignee: m2}
+
+  - id: US07
+    type: Story
+    epic: EP3
+    titre: "Recevoir un billet à QR code"
+    histoire: "En tant que voyageur, je souhaite recevoir un billet avec un QR code afin de le présenter au chauffeur à l'embarquement."
+    points: 3
+    valeur: 8
+    priorite: High
+    moscow: Must
+    sprint: S2
+    assignee: m4
+    criteres:
+      - "Étant donné une réservation confirmée, alors un billet indique la ligne, le louage, le nombre de places et un QR code."
+      - "Le QR code contient un jeton signé : un jeton modifié, même d'un seul caractère, est refusé."
+      - "Un billet déjà ouvert reste affichable sans connexion."
+    taches:
+      - {titre: "Émission du billet et jeton QR signé (HMAC)", assignee: m3}
+      - {titre: "Écran billet disponible hors connexion (cache de la PWA)", assignee: m4}
+
+  - id: T2
+    type: Task
+    epic: EP1
+    titre: "Environnement de recette pour le Product Owner"
+    histoire: "Préparer un environnement de recette (Docker Compose) avec des données de démonstration, accessible au Product Owner pour vérifier les critères d'acceptation."
+    points: 2
+    priorite: Medium
+    moscow: Should
+    sprint: S3
+    assignee: m2
+    criteres:
+      - "Une seule commande démarre l'API, la PWA, PostgreSQL et Redis."
+      - "Les données de démonstration contiennent la ligne Tunis → Sousse, trois louages et leurs chauffeurs."
+    taches:
+      - {titre: "Fichier Docker Compose (API, PWA, PostgreSQL, Redis)", assignee: m2}
+      - {titre: "Jeu de données de démonstration", assignee: m2}
+
+  # ---------------------------------------------------------------- Sprint 3
+  - id: US09
+    type: Story
+    epic: EP4
+    titre: "Enregistrer un passager payant en espèces"
+    histoire: "En tant que chauffeur, je souhaite enregistrer un passager qui paie en espèces à la station afin de garder exact, pour tout le monde, le nombre de places restantes."
+    points: 5
+    valeur: 9
+    priorite: Highest
+    moscow: Must
+    sprint: S3
+    assignee: m3
+    criteres:
+      - "Étant donné un départ avec 4 places libres, quand le chauffeur ajoute 2 passagers en espèces, alors tous les voyageurs voient 2 places libres."
+      - "Étant donné 1 place libre, quand un voyageur réserve en ligne et que le chauffeur ajoute un passager au même instant, alors une seule des deux opérations réussit et l'autre reçoit « complet »."
+      - "Le chauffeur peut annuler un ajout erroné pendant 2 minutes."
+    taches:
+      - {titre: "Route d'ajout de passagers à la station (même UPDATE atomique que US05)", assignee: m3}
+      - {titre: "Bouton « + Passager espèces » et annulation sous 2 minutes", assignee: m4}
+      - {titre: "Test d'intégration : vente à la station et réservation en ligne simultanées", assignee: m2}
+      - {titre: "Journal d'audit des mouvements de places (canal, auteur, date)", assignee: m3}
+      - {titre: "Test de charge : 200 voyageurs actifs sur la ligne, 95e centile < 500 ms", assignee: m2}
+
+  - id: US10
+    type: Story
+    epic: EP4
+    titre: "Scanner les billets à l'embarquement"
+    histoire: "En tant que chauffeur, je souhaite scanner le QR code des billets à l'embarquement afin de vérifier que chaque passager a payé sa place."
+    points: 5
+    valeur: 7
+    priorite: High
+    moscow: Must
+    sprint: S3
+    assignee: m4
+    criteres:
+      - "Étant donné un billet valide de son départ, quand le chauffeur le scanne, alors le passager est marqué « embarqué »."
+      - "Un billet déjà scanné, un billet d'un autre départ ou un jeton falsifié est refusé avec un message qui en donne la raison."
+      - "Le scan fonctionne avec l'appareil photo d'un smartphone Android d'entrée de gamme."
+    taches:
+      - {titre: "Lecture du QR code par la caméra dans la PWA", assignee: m4}
+      - {titre: "Route de validation du billet (déjà scanné, autre départ, signature)", assignee: m3}
+      - {titre: "Essai sur un smartphone Android d'entrée de gamme", assignee: m4}
+
+  - id: US11
+    type: Story
+    epic: EP4
+    titre: "Déclarer le départ"
+    histoire: "En tant que chauffeur, je souhaite déclarer le départ afin de clôturer les ventes et libérer le tour pour le louage suivant."
+    points: 3
+    valeur: 6
+    priorite: High
+    moscow: Must
+    sprint: S4
+    assignee: m3
+    criteres:
+      - "Étant donné un départ déclaré, alors plus aucune réservation ni vente en espèces n'est possible sur ce départ."
+      - "Les voyageurs qui ont payé sans embarquer sont marqués « absents », selon la règle affichée au moment de la réservation."
+      - "Le louage suivant dans le tour de rôle peut ouvrir son départ."
+    taches:
+      - {titre: "Changement d'état du départ et clôture des ventes", assignee: m3}
+      - {titre: "Marquage des absents", assignee: m3}
+      - {titre: "Bouton « Déclarer le départ » avec confirmation", assignee: m4}
+
+  - id: US12
+    type: Story
+    epic: EP5
+    titre: "Alerte SMS de départ imminent"
+    histoire: "En tant que voyageur ayant réservé, je souhaite recevoir un SMS quand mon louage atteint 6 places occupées sur 8 afin d'arriver à la station avant son départ."
+    points: 5
+    valeur: 8
+    priorite: High
+    moscow: Must
+    sprint: S3
+    assignee: m3
+    criteres:
+      - "Étant donné un départ qui passe à 6 places occupées sur 8, alors chaque voyageur ayant réservé et pas encore embarqué reçoit un SMS en moins d'une minute."
+      - "Un voyageur ne reçoit jamais deux fois la même alerte pour le même départ."
+      - "Un envoi qui échoue est retenté trois fois, puis signalé dans le journal."
+    taches:
+      - {titre: "Adaptateur SMS derrière une interface, avec un simulateur", assignee: m3}
+      - {titre: "File de messages et worker avec trois tentatives", assignee: m2}
+      - {titre: "Déclenchement au seuil de 6/8 sans doublon", assignee: m3}
+
+  # ---------------------------------------------------------------- Sprint 4
+  - id: US04
+    type: Story
+    epic: EP2
+    titre: "Places restantes mises à jour en direct"
+    histoire: "En tant que voyageur, je souhaite que le nombre de places restantes se mette à jour sans recharger la page afin de partir à la station au bon moment."
+    points: 5
+    valeur: 6
+    priorite: Medium
+    moscow: Should
+    sprint: S4
+    assignee: m4
+    criteres:
+      - "Étant donné une place prise en ligne ou à la station, alors la page de la ligne affiche le nouveau nombre en moins de 3 secondes, sans rechargement."
+      - "Étant donné une coupure réseau, alors la page affiche « hors ligne » et reprend les mises à jour à la reconnexion."
+    taches:
+      - {titre: "Flux d'événements (SSE) des compteurs de places", assignee: m3}
+      - {titre: "Mise à jour de la liste et bandeau « hors ligne »", assignee: m4}
+
+  - id: US13
+    type: Story
+    epic: EP6
+    titre: "Annuler une réservation"
+    histoire: "En tant que voyageur, je souhaite annuler ma réservation avant l'alerte de départ imminent afin d'être remboursé."
+    points: 5
+    valeur: 6
+    priorite: Medium
+    moscow: Should
+    sprint: S4
+    assignee: m3
+    criteres:
+      - "Étant donné une réservation confirmée et une alerte de départ imminent pas encore envoyée, quand j'annule, alors mes places sont libérées et le remboursement est demandé à la passerelle."
+      - "Après l'alerte de départ imminent, le bouton d'annulation est remplacé par un message qui rappelle la règle."
+      - "Je reçois un SMS qui confirme l'annulation et le montant remboursé."
+    taches:
+      - {titre: "Route d'annulation et contrôle du délai", assignee: m3}
+      - {titre: "Remboursement par l'adaptateur de paiement", assignee: m3}
+      - {titre: "Bouton d'annulation et message de règle sur le billet", assignee: m4}
+
+  - id: US14
+    type: Story
+    epic: EP7
+    titre: "Créer une ligne et son tarif réglementé"
+    histoire: "En tant que gestionnaire de station, je souhaite créer une ligne avec son tarif réglementé afin d'afficher aux voyageurs les prix en vigueur."
+    points: 3
+    valeur: 5
+    priorite: Medium
+    moscow: Should
+    sprint: S4
+    assignee: m4
+    criteres:
+      - "Étant donné une ligne créée (station de départ, destination, tarif en dinars), alors elle apparaît dans la recherche des voyageurs."
+      - "Un tarif ne peut pas être modifié pendant qu'un départ de la ligne est en chargement."
+      - "Chaque modification de tarif est journalisée avec son auteur, sa date, l'ancien et le nouveau tarif."
+    taches:
+      - {titre: "Gestion des lignes et des tarifs (montants en millimes)", assignee: m3}
+      - {titre: "Écran back-office des lignes", assignee: m4}
+
+  - id: US15
+    type: Story
+    epic: EP7
+    titre: "Gérer le tour de rôle des louages"
+    histoire: "En tant que gestionnaire de station, je souhaite consulter et corriger l'ordre de passage des louages afin de faire respecter le tour de rôle."
+    points: 5
+    valeur: 4
+    priorite: Low
+    moscow: Could
+    sprint: ""
+    assignee: m4
+    criteres:
+      - "Le gestionnaire voit, pour chaque ligne, la file des louages dans l'ordre d'arrivée."
+      - "Il peut déplacer un louage dans la file en saisissant un motif, qui est journalisé."
+      - "Les chauffeurs concernés voient leur nouvelle position."
+    taches:
+      - {titre: "Route de réordonnancement avec motif obligatoire", assignee: m3}
+      - {titre: "Écran de la file des louages", assignee: m4}
+
+  - id: T3
+    type: Task
+    epic: EP1
+    titre: "Déployer la version pilote"
+    histoire: "Déployer Blasa sur un serveur (VPS) pour la ligne pilote et livrer un guide d'utilisation au chauffeur."
+    points: 3
+    priorite: High
+    moscow: Must
+    sprint: S4
+    assignee: m2
+    criteres:
+      - "L'application est servie en HTTPS et la base est sauvegardée chaque jour."
+      - "Un guide chauffeur d'une page existe en français et en arabe."
+      - "Le tag v1.0-pilote est posé sur le commit déployé."
+    taches:
+      - {titre: "Déploiement sur le VPS (HTTPS, sauvegarde quotidienne)", assignee: m2}
+      - {titre: "Guide chauffeur en français et en arabe", assignee: m1}
+
+  # ---------------------------------------------------------------- Product Backlog (non planifié)
+  - id: US01
+    type: Story
+    epic: EP1
+    titre: "Compte voyageur vérifié par SMS"
+    histoire: "En tant que voyageur, je souhaite retrouver mes réservations grâce à mon numéro de téléphone vérifié par code SMS afin de ne pas perdre mes billets si je change de téléphone."
+    points: 5
+    valeur: 3
+    priorite: Low
+    moscow: Could
+    sprint: ""
+    assignee: m3
+    criteres:
+      - "Un code à 6 chiffres est envoyé par SMS, valable 5 minutes, avec trois essais au maximum."
+      - "Une fois connecté, je vois mes réservations passées et à venir."
+    taches: []
+
+  - id: US16
+    type: Story
+    epic: EP7
+    titre: "Statistiques de ventes par canal"
+    histoire: "En tant que gestionnaire de station, je souhaite consulter le nombre de places vendues en ligne et à la station par jour afin de suivre l'adoption du service."
+    points: 3
+    valeur: 2
+    priorite: Low
+    moscow: Could
+    sprint: ""
+    assignee: m4
+    criteres:
+      - "Un tableau donne, par jour et par ligne, les places vendues en ligne et en espèces."
+      - "Le tableau s'exporte en CSV."
+    taches: []
+
+# Bugs : ils ne sont pas importés par CSV. On les crée dans JIRA au moment où on les découvre,
+# ce qui fait apparaître l'ajout de périmètre dans le Burndown et le Sprint Report.
+bugs:
+  - id: BUG1
+    epic: EP3
+    titre: "Deux réservations simultanées obtiennent la dernière place"
+    description: "Trouvé le 25/11 par le test d'intégration de US05 : 2 succès sur 50 requêtes au lieu d'un seul. Cause : le service lisait le compteur puis l'incrémentait en deux requêtes séparées. Correctif : un seul UPDATE conditionnel et une contrainte CHECK en base."
+    points: 2
+    priorite: Highest
+    sprint: S1
+    ajoute_le: "2026-11-25"
+    assignee: m3
+    resultat_s1: done
+  - id: BUG2
+    epic: EP3
+    titre: "Le compte à rebours de la tenue repart à 05:00 après rechargement de la page"
+    description: "Remarqué par le Product Owner pendant la Sprint Review du 29/11. Le compte à rebours doit être calculé à partir de l'heure d'expiration renvoyée par le serveur."
+    points: 1
+    priorite: Medium
+    sprint: S2
+    ajoute_le: "2026-11-29"
+    assignee: m4

@@ -1,0 +1,43 @@
+@startuml cas-utilisation
+!include _style.iuml
+title Blasa : diagramme de cas d'utilisation
+left to right direction
+skinparam packageStyle rectangle
+skinparam ActorFontSize 12
+skinparam UsecaseFontSize 12
+
+actor "Voyageur" as V
+actor "Chauffeur" as C
+actor "Gestionnaire\nde station" as G
+actor "Passerelle\nde paiement" as P <<système>>
+actor "Passerelle SMS" as S <<système>>
+
+rectangle "Blasa" {
+  usecase "UC1 Consulter les départs\nd'une ligne" as UC1
+  usecase "UC2 Réserver et payer\nune place" as UC2 #fbe3e1;line:a12a2a;line.bold
+  usecase "UC3 Annuler une réservation" as UC3
+  usecase "UC4 Gérer le chargement\ndu louage" as UC4
+  usecase "UC5 Embarquer les passagers\net déclarer le départ" as UC5
+  usecase "UC6 Gérer les lignes\net le tour de rôle" as UC6
+}
+
+V --> UC1
+V --> UC2
+V --> UC3
+C --> UC4
+C --> UC5
+G --> UC6
+
+UC2 --> P
+UC3 --> P
+UC2 --> S
+UC5 --> S
+
+note right of UC2
+  <b>UC à risque technique</b> : les 8 places
+  sont vendues en même temps en ligne (UC2)
+  et en espèces à la station (UC4), et le
+  paiement est confirmé plus tard par
+  la passerelle.
+end note
+@enduml

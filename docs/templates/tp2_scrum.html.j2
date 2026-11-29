@@ -1,0 +1,490 @@
+{% extends "_base.html.j2" %}
+{% block titre %}TP2 Scrum et JIRA · {{ e.projet }}{% endblock %}
+{% block pied %}{{ e.projet }} · TP2 Pilotage Scrum et JIRA{% endblock %}
+{% set S = planning.sprints %}
+{% set s1 = stats['S1'] %}
+{% macro qui(mid) %}{{ court[mid] }}{% endmacro %}
+{% macro sprint_label(sid) %}{% if sid %}Sprint {{ sid[1:] }}{% else %}Backlog{% endif %}{% endmacro %}
+{% block contenu %}
+
+<section class="couverture">
+  <div class="haut">
+    {{ e.etablissement }} · {{ e.module }}<br>
+    Année universitaire {{ e.annee_universitaire }}{% if e.classe %} · {{ e.classe }}{% endif %}<br>
+    Enseignante : {{ e.enseignante }}
+  </div>
+  <div class="milieu">
+    <div class="module">TP2 · Pilotage d'un projet avec Scrum et JIRA</div>
+    <div class="titre">Piloter {{ e.projet }} avec Scrum</div>
+    <div class="sous-titre">Organisation, backlog, sprints, suivi et mise en œuvre dans JIRA</div>
+    <div class="projet"><b>{{ e.projet }}</b> · {{ e.sous_titre }}</div>
+    {% if brouillon %}<div class="brouillon">BROUILLON : noms des membres à renseigner dans config/equipe.yaml</div>{% endif %}
+  </div>
+  <div>
+    <table>
+      <thead><tr><th>Membre</th><th>Rôle Scrum</th></tr></thead>
+      <tbody>
+      {% for m in e.membres %}<tr><td>{{ m.nom }}</td><td>{{ m.role }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="bas">
+    Projet JIRA : clé <b>{{ e.cle_jira }}</b> · Document daté du {{ e.date_document | date_longue }}{% if e.depot_github %} · Dépôt : {{ e.depot_github }}{% endif %}
+  </div>
+</section>
+
+<h1>Sommaire</h1>
+<div class="sommaire">
+<ol>
+  <li><a href="#s1">Organisation de l'équipe Scrum</a></li>
+  <li><a href="#s2">Préparation et pilotage du projet</a>
+    <ol><li>Product Goal</li><li>Besoins et fonctionnalités</li><li>Product Backlog priorisé</li><li>Architecture du système</li><li>Conception générale</li><li>Exigences fonctionnelles et non fonctionnelles</li></ol></li>
+  <li><a href="#s3">Planification et organisation des sprints</a>
+    <ol><li>Nombre et durée des sprints</li><li>Sprint Goals</li><li>Epics, User Stories et tâches</li><li>Estimation en Story Points</li><li>Sprint Backlogs</li><li>Critères d'acceptation</li><li>Maquettes</li><li>Definition of Ready et Definition of Done</li></ol></li>
+  <li><a href="#s4">Événements Scrum et leur déroulement</a></li>
+  <li><a href="#s5">Suivi et évaluation de l'avancement</a></li>
+  <li><a href="#s6">Mise en œuvre dans JIRA</a></li>
+  {% if captures %}<li><a href="#annexe">Annexe : captures JIRA</a></li>{% endif %}
+</ol>
+</div>
+<p class="petit" style="margin-top:6mm">Les identifiants US, T, BUG et AM désignent les tickets JIRA du projet {{ e.cle_jira }} : chaque résumé de ticket commence par cet identifiant (par exemple « US05 · Réserver 1 à 4 places »). Dans les tableaux, PO, SM, BE et FE désignent les membres présentés en 1.1.</p>
+
+<!-- ===================================================================== 1 -->
+<h1 id="s1">1. Organisation de l'équipe Scrum</h1>
+
+<h2>1.1 Membres, rôles et responsabilités</h2>
+<table>
+  <thead><tr><th style="width:21%">Membre</th><th style="width:15%">Rôle</th><th>Responsabilités dans {{ e.projet }}</th><th class="num" style="width:11%">Capacité</th></tr></thead>
+  <tbody>
+  {% for m in e.membres %}
+    <tr>
+      <td>{{ m.nom }} <span class="etiquette">{{ court[m.id] }}</span></td>
+      <td>{{ m.role }}</td>
+      <td>
+      {% if court[m.id] == 'PO' %}Porte le Product Goal et le Product Backlog ; seul à fixer les priorités. Rédige les user stories et leurs critères d'acceptation avec l'équipe. Accepte ou refuse chaque item en Sprint Review. Représente les voyageurs, les chauffeurs et le gestionnaire de station. Ne code pas ; rédige le guide chauffeur (T3).
+      {% elif court[m.id] == 'SM' %}Garant de l'application de Scrum : anime et limite dans le temps les événements, lève les obstacles (compte marchand de test, téléphone Android de test), tient le tableau JIRA et ses rapports, veille au respect de la Definition of Done. Contribue aussi comme Developer sur la CI, les tests de concurrence et le déploiement.
+      {% elif court[m.id] == 'BE' %}API NestJS, base PostgreSQL, prise de places atomique, intégration de la passerelle de paiement et de la passerelle SMS, tests unitaires et d'intégration.
+      {% elif court[m.id] == 'FE' %}PWA Angular (espaces voyageur, chauffeur et back-office), maquettes, interface en français et en arabe, lecteur de QR code, essais sur smartphone.
+      {% else %}Developer.{% endif %}
+      </td>
+      <td class="num">{{ planning.capacite_heures[m.id] }} h / semaine</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p>Les trois Developers (BE, FE et SM pour sa part de développement) possèdent ensemble le Sprint Backlog. Ils estiment les items, se répartissent les sous-tâches sur la base du volontariat et relisent mutuellement leurs pull requests. Les noms de rôles BE et FE indiquent un point fort, pas une frontière : FE prend une sous-tâche d'API quand BE est le goulot, et inversement.</p>
+
+<h2>1.2 Pourquoi cette répartition</h2>
+<p>L'équipe compte quatre personnes, bien en dessous de la limite de dix fixée par le cours. Le Product Owner ne code pas : il accepte ou refuse les stories en Sprint Review, et il ne doit pas valider son propre travail. Le Scrum Master consacre environ la moitié de ses 5 heures hebdomadaires à la facilitation et l'autre moitié à la CI et au déploiement. Le Scrum Guide 2020 n'interdit pas ce cumul ; nous l'avons borné pour que la facilitation reste prioritaire. La capacité de développement est donc d'environ 22 heures par semaine (BE 10 h, FE 10 h, SM 2,5 h).</p>
+
+<h2>1.3 Parties prenantes</h2>
+<p>Les voyageurs de la ligne Tunis → Sousse, les chauffeurs et le gestionnaire de la station sont les utilisateurs que le PO représente. La passerelle de paiement et la passerelle SMS sont des fournisseurs externes : leurs contraintes (signature des notifications, délais) entrent dans le backlog sous forme de critères d'acceptation. L'équipe chargée de la revue croisée du TP1 assiste à la Sprint Review du Sprint 3.</p>
+
+<!-- ===================================================================== 2 -->
+<h1 id="s2">2. Préparation et pilotage du projet</h1>
+
+<h2>2.1 Product Goal</h2>
+<div class="encart"><p class="objectif">« Fin décembre 2026, un voyageur de la ligne pilote Tunis → Sousse réserve et paie sa place dans un louage depuis son téléphone, sans risque de survente, et il est prévenu par SMS avant le départ. »</p></div>
+<p>Trois mesures diront si l'objectif est atteint pendant le pilote : aucune place vendue deux fois (journal d'audit), moins de 2 minutes entre la réservation et le billet pour la moitié des voyageurs, et au moins un quart des places de la ligne vendues en ligne après un mois.</p>
+
+<h2>2.2 Besoins et fonctionnalités principales</h2>
+<p>Les besoins viennent des six cas d'utilisation du TP1. Chaque epic JIRA regroupe les stories d'un ou deux cas d'utilisation ; EP1 contient le socle technique dont toutes les autres dépendent.</p>
+<table>
+  <thead><tr><th style="width:9%">Epic</th><th style="width:27%">Titre</th><th style="width:10%">UC</th><th>Besoin couvert</th><th class="num">Items</th><th class="num">Points</th></tr></thead>
+  <tbody>
+  {% for ep in backlog.epics %}
+    {% set enfants = backlog['items'] | selectattr('epic', 'equalto', ep.id) | list %}
+    <tr><td>{{ ep.id }}</td><td>{{ ep.titre }}</td><td>{{ ep.uc or '—' }}</td><td>{{ ep.description }}</td><td class="num">{{ enfants | length }}</td><td class="num">{{ enfants | sum(attribute='points') }}</td></tr>
+  {% endfor %}
+  <tr class="total"><td colspan="4">Total (hors bugs)</td><td class="num">{{ backlog['items'] | length }}</td><td class="num">{{ total_points }}</td></tr>
+  </tbody>
+</table>
+
+<h2>2.3 Product Backlog priorisé</h2>
+<p>Le PO ordonne le backlog en trois passes. D'abord le risque : le cours retient qu'on traite le risque le plus fort en premier, donc l'UC2 et ses prérequis ouvrent la liste. Ensuite les dépendances : un voyageur ne réserve que sur un départ ouvert (US08 avant US05). Enfin le rapport valeur métier sur complexité (V/C), donné par le cours comme calcul simplifié de la priorité ; il départage les items restants et désigne ceux qui sortent du pilote. La valeur métier est notée de 1 à 10 par le PO, la complexité est l'estimation en story points.</p>
+<table class="fixe">
+  <thead><tr><th class="num" style="width:5%">Rang</th><th style="width:29%">Item</th><th style="width:12%">Type</th><th style="width:6%">Epic</th><th class="num" style="width:7%">Valeur</th><th class="num" style="width:7%">Points</th><th class="num" style="width:6%">V/C</th><th style="width:9%">Priorité</th><th style="width:10%">MoSCoW</th><th style="width:9%">Sprint</th></tr></thead>
+  <tbody>
+  {% for it in items_ordonnes %}
+    <tr>
+      <td class="num">{{ loop.index }}</td>
+      <td>{{ it.id }} · {{ it.titre }}</td>
+      <td>{% if it.type == 'Story' %}Story{% elif it.amelioration is defined %}Amélioration{% else %}Technique{% endif %}</td>
+      <td>{{ it.epic }}</td>
+      <td class="num">{{ it.valeur if it.valeur is defined else '—' }}</td>
+      <td class="num">{{ it.points if it.points else '—' }}</td>
+      <td class="num">{% if it.valeur is defined %}{{ '%.2f' | format(it.valeur / it.points) | replace('.', ',') }}{% else %}—{% endif %}</td>
+      <td>{{ it.priorite | prio_fr }}</td>
+      <td>{{ it.moscow }}</td>
+      <td>{{ it.sprint or 'Backlog' }}{% if it.sprint_reporte is defined %} → {{ it.sprint_reporte }}{% endif %}</td>
+    </tr>
+  {% endfor %}
+  {% for b in backlog.bugs %}
+    <tr><td class="num">·</td><td>{{ b.id }} · {{ b.titre }}</td><td>Bug</td><td>{{ b.epic }}</td><td class="num">—</td><td class="num">{{ b.points }}</td><td class="num">—</td><td>{{ b.priorite | prio_fr }}</td><td>—</td><td>{{ b.sprint }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="petit">Les items techniques (T1 à T3) et l'amélioration AM1 n'ont pas de valeur métier propre : ils rendent les stories livrables et sont placés selon leurs dépendances. Les bugs sont créés au moment où on les découvre (voir 5.3). US05 et US06 ont le rapport V/C le plus bas de leur sprint, mais passent devant à cause du risque.</p>
+
+<h2>2.4 Architecture du système</h2>
+<figure>
+  <img src="{{ uml('architecture') }}" style="width:150mm">
+  <figcaption>Figure 1. Vue de déploiement (source : uml/architecture.puml)</figcaption>
+</figure>
+<p>L'architecture logique suit trois couches dans l'API NestJS : contrôleurs (présentation), services (règles métier) et dépôts (accès aux données). Les choix qui comptent pour le Product Goal :</p>
+<ul>
+  <li>Une seule application web progressive (Angular) pour les trois profils. Elle s'installe depuis le navigateur, fonctionne sur un Android d'entrée de gamme et garde le billet en cache.</li>
+  <li>La prise de places est un seul <code>UPDATE</code> conditionnel dans PostgreSQL, protégé par une contrainte <code>CHECK</code> : la base refuse d'elle-même la survente, quel que soit le canal.</li>
+  <li>Les passerelles de paiement et SMS sont derrière deux interfaces, <code>PaymentGateway</code> et <code>SmsSender</code>. Les tests et la CI utilisent des simulateurs, donc aucun appel réseau.</li>
+  <li>Un worker et une file Redis traitent ce qui peut attendre : expiration des tenues, envoi des SMS avec trois tentatives.</li>
+  <li>Le tout tourne en Docker Compose derrière Nginx (HTTPS) sur un VPS, ce qui suffit pour une ligne pilote.</li>
+</ul>
+
+<h2>2.5 Conception générale</h2>
+<figure>
+  <img src="{{ uml('classes-domaine') }}" style="width:155mm">
+  <figcaption>Figure 2. Modèle du domaine (source : uml/classes-domaine.puml)</figcaption>
+</figure>
+<p>La règle la plus importante tient en une requête. Elle ne modifie la ligne que s'il reste assez de places, et le service sait qu'il a réussi si une ligne a été modifiée :</p>
+<pre>UPDATE depart
+   SET places_occupees = places_occupees + :n
+ WHERE id = :departId
+   AND statut = 'EN_CHARGEMENT'
+   AND places_occupees + :n &lt;= capacite;      -- 1 ligne : places prises ; 0 : complet (HTTP 409)
+
+ALTER TABLE depart ADD CONSTRAINT places_valides
+  CHECK (places_occupees BETWEEN 0 AND capacite);</pre>
+<p>La vente en espèces à la station (US09) passe par la même requête, ce qui règle le conflit entre les deux canaux. Les diagrammes suivants détaillent l'UC2 couche par couche : les classes de conception, puis la séquence en deux temps, car la confirmation du paiement arrive de la passerelle, de façon asynchrone.</p>
+
+<section class="paysage">
+  <figure>
+    <img src="{{ uml('classes-uc2') }}" style="max-height:165mm; max-width:255mm">
+    <figcaption>Figure 3. UC2 : classes de conception par couche (source : uml/classes-uc2.puml)</figcaption>
+  </figure>
+</section>
+<section class="paysage">
+  <figure>
+    <img src="{{ uml('sequence-uc2-reserver') }}" style="max-height:168mm; max-width:262mm">
+    <figcaption>Figure 4. UC2, partie 1 : réservation et ouverture du paiement (source : uml/sequence-uc2-reserver.puml)</figcaption>
+  </figure>
+</section>
+<figure>
+  <img src="{{ uml('sequence-uc2-paiement') }}" style="width:150mm">
+  <figcaption>Figure 5. UC2, partie 2 : confirmation du paiement et cas limites (source : uml/sequence-uc2-paiement.puml)</figcaption>
+</figure>
+
+<h2>2.6 Exigences fonctionnelles et non fonctionnelles</h2>
+<p>Ce sont les exigences du rendu « Suite TP1 ». La dernière colonne indique les items JIRA qui les démontrent ; une exigence sans item n'est pas testée, et le PO la refuse en revue.</p>
+<table>
+  <thead><tr><th style="width:7%">Id</th><th style="width:14%">Type</th><th>Exigence</th><th style="width:22%">Vérifiée par</th></tr></thead>
+  <tbody>
+  {% for x in exigences.fonctionnelles %}
+    <tr><td>{{ x.id }}</td><td><span class="etiquette fonc">Fonctionnelle</span></td><td>{{ x.texte }}</td><td>{{ x.verifie_par }}</td></tr>
+  {% endfor %}
+  {% for x in exigences.techniques %}
+    <tr><td>{{ x.id }}</td><td><span class="etiquette tech">{{ x.categorie }}</span></td><td>{{ x.texte }}</td><td>{{ x.verifie_par }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<!-- ===================================================================== 3 -->
+<h1 id="s3">3. Planification et organisation des sprints</h1>
+
+<h2>3.1 Nombre et durée des sprints</h2>
+<p>Le projet compte quatre sprints d'une semaine, du lundi au dimanche, entre le {{ S[0].debut | date_longue }} et le {{ S[-1].fin | date_longue }}. Le cours fixe un mois au plus ; une semaine donne quatre Sprint Reviews avant la fin du semestre, donc quatre occasions pour le PO de corriger le tir, et elle correspond au rythme des TP. Chaque sprint ou groupe de sprints correspond à une itération du Processus unifié planifiée au TP1, ce qui fait coïncider les jalons et les fins de sprint.</p>
+<table>
+  <thead><tr><th>Sprint</th><th>Dates</th><th>Phase du PU</th><th>Jalon</th><th>Tag Git</th><th class="num">Points engagés</th></tr></thead>
+  <tbody>
+    <tr><td>(avant les sprints)</td><td class="nowrap">{{ planning.etude_preliminaire.debut | date_courte }} au {{ planning.etude_preliminaire.fin | date_courte }}</td><td>Étude préliminaire</td><td>{{ planning.etude_preliminaire.jalon }}</td><td>—</td><td class="num">—</td></tr>
+  {% for s in S %}
+    <tr><td>{{ s.nom }}</td><td class="nowrap">{{ s.debut | date_courte }} au {{ s.fin | date_courte }}</td><td>{{ s.phase_up }} ({{ s.iteration_up }})</td><td>{{ s.jalon or '—' }}</td><td>{% if s.tag %}<code>{{ s.tag }}</code>{% else %}—{% endif %}</td><td class="num">{{ stats[s.id].engage }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p>Le Sprint 1 a été engagé sur la capacité (22 heures de développement), faute de vélocité connue. Les sprints suivants sont calés sur la vélocité mesurée au Sprint 1 ({{ s1.realise }} points), moins une marge de 2 points pour les bugs, comme le recommande le cours. Le Sprint 4 est engagé à {{ stats['S4'].engage }} points sans marge ; le PO a désigné US04 comme la première story à sortir si nécessaire : sans elle, la liste des départs se met à jour au rechargement de la page, ce qui ne compromet pas le Product Goal.</p>
+
+<h2>3.2 Sprint Goals</h2>
+<table>
+  <thead><tr><th style="width:15%">Sprint</th><th>Sprint Goal</th><th style="width:20%">Incrément démontré en revue</th></tr></thead>
+  <tbody>
+    {% set demos = ["Un chauffeur ouvre un départ, deux voyageurs réservent, le test de concurrence passe dans la CI.",
+                    "Paiement dans le simulateur de passerelle, billet affiché hors connexion.",
+                    "Vente en espèces et réservation en ligne simultanées, scan d'un billet, SMS reçu à 6/8.",
+                    "Parcours complet sur le serveur pilote, du choix du départ jusqu'au départ déclaré."] %}
+  {% for s in S %}
+    <tr><td>{{ s.nom }}<br><span class="petit">{{ s.debut | date_courte }} au {{ s.fin | date_courte }}</span></td><td class="objectif">{{ s.objectif }}</td><td>{{ demos[loop.index0] }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>3.3 Epics, User Stories et tâches</h2>
+<p>Le cours distingue trois types de stories : les user stories, les bugs et les items techniques. Dans JIRA, une user story est un ticket Story, un item technique est un ticket Task, et chaque story ou task est découpée en sous-tâches d'une demi-journée au plus. Les sous-tâches ne portent pas de points : seule la story parente compte dans le Burndown.</p>
+{% for ep in backlog.epics %}
+  {% set enfants = items_ordonnes | selectattr('epic', 'equalto', ep.id) | list %}
+  <h3>{{ ep.id }} · {{ ep.titre }}{% if ep.uc %} ({{ ep.uc }}){% endif %} · {{ enfants | sum(attribute='points') }} points</h3>
+  <table>
+    <thead><tr><th style="width:34%">Story ou task</th><th class="num" style="width:7%">Points</th><th style="width:10%">Sprint</th><th>Sous-tâches (responsable)</th></tr></thead>
+    <tbody>
+    {% for it in enfants %}
+      <tr>
+        <td>{{ it.id }} · {{ it.titre }} <span class="etiquette">{{ it.type }}</span></td>
+        <td class="num">{{ it.points if it.points else '—' }}</td>
+        <td class="nowrap">{{ sprint_label(it.sprint) }}{% if it.sprint_reporte is defined %} → {{ sprint_label(it.sprint_reporte)[7:] }}{% endif %}</td>
+        <td>{% if it.taches %}{% for t in it.taches %}{{ t.titre }} ({{ qui(t.assignee) }}){% if not loop.last %} ; {% endif %}{% endfor %}{% elif it.amelioration is defined %}<span class="petit">action d'équipe, sans sous-tâche</span>{% else %}<span class="petit">découpage à l'affinage, quand l'item entrera dans un sprint</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% endfor %}
+
+<h2>3.4 Estimation en Story Points</h2>
+<p>Les Developers estiment en Planning Poker, avec les cartes simplifiées du cours (½, 1, 2, 3, 5, 8, 13, 20, 40, 100). Le PO présente la story, l'équipe lui pose ses questions, chacun choisit sa carte en privé, puis les cartes sont révélées ensemble. Les auteurs de l'estimation la plus haute et de la plus basse expliquent leur choix, et on recommence jusqu'au consensus. Le PO répond aux questions mais ne vote pas.</p>
+<p>La story de référence est US08 « Ouvrir un départ », fixée à 3 points : une route, un écran, une règle métier, aucune intégration externe. Les autres stories sont estimées par comparaison avec elle. Deux exemples du premier poker :</p>
+<ul>
+  <li>US05 « Réserver 1 à 4 places » : premier tour à 5, 8 et 13. Le 13 venait de BE, qui comptait la tâche d'expiration des tenues et le test de concurrence ; le 5 ne voyait que la route. Consensus à 8 au deuxième tour, après avoir écrit les sous-tâches.</li>
+  <li>US06 « Payer en ligne » : 8 d'emblée, à cause de la notification asynchrone et du cas du paiement reçu après expiration.</li>
+</ul>
+<p>Aucune story ne dépasse 8 points. La rétrospective du Sprint 1 a montré qu'une story de 8 points terminée le dernier jour donne un Burndown en escalier : la règle est désormais un point d'étape le mercredi pour toute story de 8 points.</p>
+
+<h2>3.5 Sprint Backlogs</h2>
+{% for s in S %}
+  {% set st = stats[s.id] %}
+  <div class="garder">
+  <h3>{{ s.nom }} · du {{ s.debut | date_courte }} au {{ s.fin | date_courte }} · {{ st.engage }} points engagés{% if st.ajoute %}, {{ st.ajoute }} ajoutés en cours de sprint{% endif %}</h3>
+  <p class="objectif" style="margin-bottom:1.5mm">Objectif : {{ s.objectif }}</p>
+  <table>
+    <thead><tr><th style="width:44%">Item</th><th>Type</th><th class="num">Points</th><th>Priorité</th><th>Responsable</th><th class="num">Sous-tâches</th>{% if s.statut == 'termine' %}<th>Fin du sprint</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for it in st['items'] %}
+      <tr>
+        <td>{{ it.id }} · {{ it.titre }}{% if it.sprint_reporte is defined and it.sprint_reporte == s.id %} <span class="etiquette">reporté du {{ sprint_label(it.sprint) }}</span>{% endif %}</td>
+        <td>{{ it.type }}</td><td class="num">{{ it.points if it.points else '—' }}</td><td>{{ it.priorite | prio_fr }}</td><td>{{ qui(it.assignee) }}</td><td class="num">{{ it.taches | length }}</td>
+        {% if s.statut == 'termine' %}<td>{% if it.resultat_s1 == 'done' %}Done{% else %}Non terminé, reporté{% endif %}</td>{% endif %}
+      </tr>
+    {% endfor %}
+    {% for b in st.bugs_planifies %}
+      <tr><td>{{ b.id }} · {{ b.titre }}</td><td>Bug</td><td class="num">{{ b.points }}</td><td>{{ b.priorite | prio_fr }}</td><td>{{ qui(b.assignee) }}</td><td class="num">0</td>{% if s.statut == 'termine' %}<td>{{ 'Done' if b.resultat_s1 == 'done' else 'Non terminé' }}</td>{% endif %}</tr>
+    {% endfor %}
+    {% for b in st.bugs_ajoutes %}
+      <tr><td>{{ b.id }} · {{ b.titre }} <span class="etiquette risque">ajouté le {{ b.ajoute_le | date_courte }}</span></td><td>Bug</td><td class="num">{{ b.points }}</td><td>{{ b.priorite | prio_fr }}</td><td>{{ qui(b.assignee) }}</td><td class="num">0</td>{% if s.statut == 'termine' %}<td>{{ 'Done' if b.resultat_s1 == 'done' else 'Non terminé' }}</td>{% endif %}</tr>
+    {% endfor %}
+      <tr class="total"><td colspan="2">Total</td><td class="num">{{ st.engage + st.ajoute }}</td><td colspan="{{ 4 if s.statut == 'termine' else 3 }}">{% if s.statut == 'termine' %}Réalisé : {{ st.realise }} points{% endif %}</td></tr>
+    </tbody>
+  </table>
+  </div>
+{% endfor %}
+<p class="petit">Comme le demande le cours, le Sprint Backlog du Sprint 2 contient une amélioration issue de la rétrospective précédente (AM1), en priorité très haute. Elle n'est pas estimée en points : c'est un engagement de fonctionnement de l'équipe, mesuré à la rétrospective suivante.</p>
+
+<h2>3.6 Critères d'acceptation</h2>
+<p>Chaque story suit le format « En tant que… je souhaite… afin de… » et ses critères sont rédigés en « Étant donné… quand… alors… » dès que le comportement s'y prête. Les items techniques ont des critères de résultat. Ces critères sont copiés dans la description des tickets JIRA.</p>
+{% for it in items_ordonnes %}
+  <div class="garder" style="margin-bottom:2.5mm">
+    <h3 style="margin-top:3mm">{{ it.id }} · {{ it.titre }} <span class="etiquette">{{ it.points if it.points else 'non estimé' }}{% if it.points %} pts{% endif %}</span> <span class="etiquette">{{ sprint_label(it.sprint_reporte if it.sprint_reporte is defined else it.sprint) }}</span></h3>
+    <p style="margin-bottom:1mm"><i>{{ it.histoire }}</i></p>
+    <ol style="margin-bottom:0">{% for c in it.criteres %}<li>{{ c }}</li>{% endfor %}</ol>
+  </div>
+{% endfor %}
+
+<section class="paysage">
+<h2 style="margin-top:0">3.7 Prototypes et maquettes</h2>
+<p>Les maquettes sont dessinées pendant l'affinage, avant le sprint qui réalise l'écran : elles font partie de la Definition of Ready des stories qui ont une interface. L'écran du chauffeur est présenté en arabe, la langue que la plupart des chauffeurs choisiront ; il sert aussi à vérifier l'exigence ET3 (mise en page de droite à gauche).</p>
+{% include "_maquettes.html.j2" %}
+</section>
+
+<h2>3.8 Definition of Ready et Definition of Done</h2>
+<div class="deux-col">
+  <div class="garder">
+    <h3>Definition of Ready (entrée en sprint)</h3>
+    <ul>
+      <li>La story suit le format « En tant que… je souhaite… afin de… ».</li>
+      <li>Ses critères d'acceptation sont écrits et compris par les Developers.</li>
+      <li>Elle est estimée à 8 points au plus ; sinon on la découpe.</li>
+      <li>Ses dépendances sont livrées ou planifiées dans le même sprint.</li>
+      <li>Une maquette existe si la story touche une interface.</li>
+    </ul>
+  </div>
+  <div class="garder">
+    <h3>Definition of Done (sortie)</h3>
+    <ul>
+      <li>Le code est relu et fusionné dans <code>main</code> par une pull request ; la CI est verte (lint, tests unitaires, tests d'intégration).</li>
+      <li>Les tests automatisés couvrent au moins 70 % des services modifiés, et chaque critère d'acceptation a au moins un test.</li>
+      <li>Toute story qui touche au compteur de places a son test de concurrence.</li>
+      <li>Le PO a vérifié les critères d'acceptation sur l'environnement de recette.</li>
+      <li>Aucune anomalie de priorité moyenne ou plus haute n'est ouverte sur l'item (critère de succès des tests du cours).</li>
+      <li>L'écran est utilisable sur un écran de 360 px, en français et en arabe.</li>
+      <li>L'API est documentée (OpenAPI) et les diagrammes PlantUML sont à jour si le modèle a changé.</li>
+      <li>Le ticket JIRA est passé à « Done » et lié à sa pull request.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================================================================== 4 -->
+<h1 id="s4">4. Événements Scrum et leur déroulement</h1>
+
+<h2>4.1 Calendrier d'un sprint d'une semaine</h2>
+<p>Le cours donne les durées maximales pour un sprint d'un mois (8 h de planning, 4 h de revue, 3 h de rétrospective). Nous les avons réduites en proportion d'un sprint d'une semaine.</p>
+<table>
+  <thead><tr><th style="width:16%">Événement</th><th style="width:19%">Quand</th><th class="num" style="width:8%">Durée</th><th style="width:15%">Participants</th><th>Déroulement et résultat</th></tr></thead>
+  <tbody>
+    <tr><td>Sprint Planning</td><td>lundi 8 h 30, à l'INSAT</td><td class="num">1 h</td><td>Équipe Scrum</td><td>WHAT (30 min) : le PO présente le Sprint Goal proposé et les items en tête du backlog ; l'équipe choisit ce qu'elle peut terminer selon sa vélocité. HOW (30 min) : découpage en sous-tâches dans JIRA, répartition au volontariat, lancement du sprint.</td></tr>
+    <tr><td>Daily Scrum</td><td>du lundi au samedi, 13 h 15 (le samedi en visioconférence)</td><td class="num">15 min</td><td>Developers ; PO et SM écoutent</td><td>Debout, même lieu, même heure. Chacun répond aux trois questions : ce que j'ai fait, ce que je vais faire, ce qui me bloque. Un problème n'est pas résolu en séance : il devient une sous-tâche « TO DO » avec un responsable et une date.</td></tr>
+    <tr><td>Affinage du backlog</td><td>mercredi 13 h 30</td><td class="num">30 min</td><td>PO et Developers</td><td>Activité, pas un événement. Le PO détaille les items du sprint suivant, l'équipe les ré-estime et vérifie la Definition of Ready. Environ 2 h-personne par semaine, sous les 10 % de la capacité fixés par le cours.</td></tr>
+    <tr><td>Sprint Review</td><td>dimanche 18 h, en visioconférence</td><td class="num">45 min</td><td>Équipe Scrum et parties prenantes</td><td>Démonstration de l'incrément sur l'environnement de recette. Chaque item est accepté s'il respecte la Definition of Done. Le PO met à jour le Product Backlog.</td></tr>
+    <tr><td>Sprint Retrospective</td><td>dimanche 18 h 45</td><td class="num">30 min</td><td>Équipe Scrum</td><td>Post-it verts (à garder), rouges (à changer), jaunes (idées d'amélioration), puis « 5 pourquoi » sur le problème principal. Au moins une action entre dans le Sprint Backlog suivant.</td></tr>
+  </tbody>
+</table>
+
+<h2>4.2 Déroulement du Sprint 1 (du {{ S[0].debut | date_courte }} au {{ S[0].fin | date_courte }})</h2>
+<p>Sprint Planning, lundi 23 novembre. Sans vélocité connue, l'équipe s'est engagée sur {{ s1.engage }} points, ce qui correspondait à ses 22 heures de capacité de développement d'après le découpage en sous-tâches. Sprint Goal retenu : « {{ S[0].objectif }} »</p>
+<p>Daily Scrum du mercredi 25. Le test d'intégration de US05, écrit avant la fin de l'implémentation, a donné 2 réservations réussies sur 50 au lieu d'une. BE a ouvert BUG1 en priorité très haute. Le défaut menaçait directement le Sprint Goal : le PO a accepté de l'ajouter au sprint (+2 points) plutôt que de le reporter.</p>
+<p>Daily Scrum du vendredi 27. US03 n'avait qu'une sous-tâche sur trois de terminée. L'équipe a choisi de finir US05 et BUG1, qui portent le Sprint Goal, et d'accepter le risque sur US03.</p>
+<p>Sprint Review, dimanche 29. Démonstration : le chauffeur ouvre un départ, deux voyageurs réservent, puis le test de 50 requêtes simultanées passe dans la CI. Le PO a accepté T1, US02, US08, US05 et BUG1 ({{ s1.realise }} points) et constaté que l'objectif du sprint est atteint. US03 n'est pas terminée : elle repart en tête du Product Backlog. En testant, le PO a remarqué que le compte à rebours repart à 05:00 quand on recharge la page : c'est BUG2, planifié au Sprint 2.</p>
+<p>Sprint Retrospective, dimanche 29.</p>
+<table>
+  <thead><tr><th style="width:33%">Vert : à garder</th><th style="width:33%">Rouge : à changer</th><th>Jaune : idées retenues</th></tr></thead>
+  <tbody><tr>
+    <td>Le test de concurrence écrit tôt a trouvé BUG1 avant la revue.<br>La CI était verte dès le mardi.<br>Les Daily ont tenu en 15 minutes.</td>
+    <td>Une pull request de US02 a attendu deux jours sa relecture.<br>US05 (8 points) n'a été terminée que le dimanche.<br>US03 a démarré trop tard.</td>
+    <td>Relecture des pull requests sous 12 h, avec un modèle de PR qui reprend la DoD (devient AM1, Sprint 2).<br>Point d'étape le mercredi pour toute story de 8 points.<br>Garder 2 points de marge pour les bugs.</td>
+  </tr></tbody>
+</table>
+<p>« 5 pourquoi » sur BUG1. Deux réservations ont obtenu la même place parce que le service lisait le compteur puis l'écrivait dans une seconde requête. Il le faisait parce que nous avions utilisé la méthode générique <code>save()</code> du dépôt, qui fait un SELECT puis un UPDATE. La relecture ne l'a pas vu parce que personne ne cherchait un problème de concurrence. Personne ne le cherchait parce que rien dans notre processus ne le demandait. D'où la ligne ajoutée à la Definition of Done (« toute story qui touche au compteur de places a son test de concurrence ») et la checklist du modèle de pull request (AM1).</p>
+
+<!-- ===================================================================== 5 -->
+<h1 id="s5">5. Suivi et évaluation de l'avancement</h1>
+
+<h2>5.1 Suivi des User Stories et des tâches</h2>
+<p>Le tableau Scrum de JIRA a trois colonnes : To Do, In Progress et Done. Les règles de mise à jour sont simples :</p>
+<ul>
+  <li>chaque membre met à jour ses sous-tâches avant le Daily Scrum, qui se fait devant le tableau ;</li>
+  <li>une story passe en In Progress dès que sa première sous-tâche démarre, et en Done seulement quand la Definition of Done est remplie et que le PO l'a acceptée ;</li>
+  <li>un Developer n'a jamais plus de deux sous-tâches en In Progress ;</li>
+  <li>un blocage signalé au Daily devient une sous-tâche avec un responsable, ou un drapeau (flag) JIRA sur le ticket bloqué.</li>
+</ul>
+<p>Des filtres rapides par membre et la requête JQL <code>project = {{ e.cle_jira }} AND sprint in openSprints() AND statusCategory != Done ORDER BY rank</code> donnent le travail restant du sprint en cours.</p>
+
+<h2>5.2 Burndown Chart du Sprint 1</h2>
+<figure>
+  <img src="{{ fig('burndown-s1') }}" style="width:160mm">
+  <figcaption>Figure 6. Burndown du Sprint 1 en story points (données : data/suivi_sprint1.csv, relevé quotidien du tableau JIRA)</figcaption>
+</figure>
+<table>
+  <thead><tr><th>Jour</th><th>Date</th><th class="num">Restant</th><th class="num">Périmètre</th><th>Événement</th></tr></thead>
+  <tbody>
+  {% for r in suivi %}
+    <tr><td>{{ r.jour }}</td><td>{{ r.date | date_courte }}</td><td class="num">{{ r.restant }}</td><td class="num">{{ r.perimetre }}</td><td>{{ r.evenement }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p>La courbe réelle reste au-dessus de l'idéale presque tout le sprint. Elle remonte le mercredi avec l'ajout de BUG1, stagne le vendredi pendant la correction, puis chute de 8 points le dimanche quand US05 passe en Done. Ce dernier palier est typique d'une story trop grosse pour une semaine : elle ne compte qu'une fois terminée. La courbe finit à {{ suivi[-1].restant }} points, ceux de US03.</p>
+
+<h2>5.3 Sprint Report du Sprint 1</h2>
+<table>
+  <thead><tr><th>Catégorie</th><th>Items</th><th class="num">Points</th></tr></thead>
+  <tbody>
+    <tr><td>Terminés</td><td>{% for x in s1.faits %}{{ x.id }}{% if not loop.last %}, {% endif %}{% endfor %}</td><td class="num">{{ s1.realise }}</td></tr>
+    <tr><td>Non terminés (reportés au Sprint 2)</td><td>{% for x in s1.non_faits %}{{ x.id }}{% if not loop.last %}, {% endif %}{% endfor %}</td><td class="num">{{ s1.non_faits | sum(attribute='points') }}</td></tr>
+    <tr><td>Ajoutés après le début du sprint</td><td>{% for x in s1.bugs_ajoutes %}{{ x.id }}{% if not loop.last %}, {% endif %}{% endfor %}</td><td class="num">{{ s1.ajoute }}</td></tr>
+    <tr><td>Retirés du sprint</td><td>aucun</td><td class="num">0</td></tr>
+    <tr><td>Sprint Goal</td><td colspan="2">Atteint : réservation sur un départ ouvert, aucune place attribuée deux fois (test de 50 requêtes vert dans la CI). Tag <code>{{ S[0].tag }}</code> posé, jalon {{ S[0].jalon }} validé.</td></tr>
+  </tbody>
+</table>
+
+<h2>5.4 Travail prévu et travail réalisé</h2>
+<table>
+  <thead><tr><th>Sprint</th><th class="num">Engagé</th><th class="num">Ajouté en cours</th><th class="num">Réalisé</th><th class="num">Réalisé / engagé</th><th>Objectif du sprint</th></tr></thead>
+  <tbody>
+  {% for s in S %}
+    {% set st = stats[s.id] %}
+    <tr><td>{{ s.nom }}</td><td class="num">{{ st.engage }}</td><td class="num">{{ st.ajoute if s.statut == 'termine' else '—' }}</td>
+      <td class="num">{{ st.realise if st.realise is defined else 'à venir' }}</td>
+      <td class="num">{% if st.realise is defined %}{{ (100 * st.realise / st.engage) | round | int }} %{% else %}—{% endif %}</td>
+      <td>{% if s.statut == 'termine' %}atteint{% else %}à venir{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<figure>
+  <img src="{{ fig('velocite') }}" style="width:155mm">
+  <figcaption>Figure 7. Velocity Chart : points engagés au Sprint Planning et points terminés</figcaption>
+</figure>
+<p>Le Sprint 1 a livré {{ s1.realise }} points sur {{ s1.engage }} engagés, soit {{ (100 * s1.realise / s1.engage) | round | int }} %, avec un Sprint Goal atteint. L'écart vient de deux causes que la rétrospective a traitées : le bug de concurrence (2 points imprévus) et une story de 8 points terminée le dernier jour. Les {{ stats['S2'].engage + stats['S3'].engage + stats['S4'].engage }} points planifiés sur les trois sprints suivants font en moyenne {{ '%.1f' | format((stats['S2'].engage + stats['S3'].engage + stats['S4'].engage) / 3) | replace('.', ',') }} points par sprint, sous la vélocité mesurée : le plan est tenable si le rythme se maintient. Les items qui restent au Product Backlog (US15, US01, US16) sont des « Could » : le pilote peut s'en passer, et le PO les reprendra après la revue du Sprint 4.</p>
+
+<h2>5.5 Indicateurs suivis à chaque Sprint Review</h2>
+<ul>
+  <li>La vélocité, moyenne des trois derniers sprints, qui sert à l'engagement suivant.</li>
+  <li>La fiabilité de l'engagement, réalisé sur engagé, avec une cible de 85 % ou plus.</li>
+  <li>Le périmètre ajouté en cours de sprint : au-delà de la marge de 2 points, on en discute en rétrospective.</li>
+  <li>Le nombre de bugs trouvés après la revue, qui mesure ce que la Definition of Done laisse passer.</li>
+</ul>
+
+<!-- ===================================================================== 6 -->
+<h1 id="s6">6. Mise en œuvre dans JIRA</h1>
+
+<h2>6.1 Création et configuration du projet</h2>
+<p>Le projet est créé dans JIRA Cloud (plan Free, jusqu'à 10 utilisateurs) avec le modèle Scrum, en projet géré par l'entreprise (company-managed). Ce type de projet permet l'import CSV qui conserve la hiérarchie Epic → Story → Sous-tâche, et il donne les trois rapports demandés. Paramètres retenus :</p>
+<table>
+  <tbody>
+    <tr><th style="width:30%">Nom et clé</th><td>{{ e.projet }}, clé <code>{{ e.cle_jira }}</code></td></tr>
+    <tr><th>Membres</th><td>Les quatre membres ; le SM est administrateur du projet.</td></tr>
+    <tr><th>Colonnes du tableau</th><td>To Do, In Progress, Done</td></tr>
+    <tr><th>Estimation</th><td>Story Points, sur les stories, les tasks et les bugs ; pas sur les sous-tâches</td></tr>
+    <tr><th>Versions (releases)</th><td>{% for s in S if s.tag %}<code>{{ s.tag }}</code> ({{ s.fin | date_courte }}){% if not loop.last %}, {% endif %}{% endfor %} : elles portent les jalons du PU</td></tr>
+    <tr><th>Étiquettes</th><td><code>planif-S1</code> à <code>planif-S4</code> et <code>backlog</code> (sprint prévu), <code>moscow-must</code>, <code>moscow-should</code>, <code>moscow-could</code></td></tr>
+  </tbody>
+</table>
+
+<h2>6.2 Product Backlog et types de tickets</h2>
+<p>Le backlog est importé depuis <code>jira/blasa-import-jira.csv</code>, généré à partir des mêmes données que ce document. L'import crée {{ compte_jira.epics }} epics, {{ compte_jira.stories }} stories, {{ compte_jira.tasks }} tasks et {{ compte_jira.subtasks }} sous-tâches, dans l'ordre du Product Backlog (section 2.3). Chaque ligne référence son parent par la colonne « Parent », et les parents précèdent leurs enfants dans le fichier, comme l'exige l'importateur. Les {{ compte_jira.bugs }} bugs ne sont pas importés : ils sont créés à la main le jour où on les découvre, ce qui fait apparaître l'ajout de périmètre dans le Burndown et le Sprint Report.</p>
+
+<h2>6.3 Priorités et assignations</h2>
+<p>Les priorités JIRA (Highest, High, Medium, Low) reprennent la colonne « Priorité » de la section 2.3. Chaque story ou task est assignée à son responsable, et chaque sous-tâche à la personne qui la réalise. Charge assignée par sprint, en points des stories et tasks dont le membre est responsable :</p>
+<table>
+  <thead><tr><th>Membre</th>{% for s in S %}<th class="num">Sprint {{ s.id[1:] }}</th>{% endfor %}<th class="num">Sous-tâches</th></tr></thead>
+  <tbody>
+  {% for m in e.membres %}
+    <tr><td>{{ m.nom }} ({{ court[m.id] }})</td>
+    {% for s in S %}
+      {% set st = stats[s.id] %}
+      {% set pts = (st['items'] | selectattr('assignee', 'equalto', m.id) | sum(attribute='points')) + (st.bugs_planifies | selectattr('assignee', 'equalto', m.id) | sum(attribute='points')) + (st.bugs_ajoutes | selectattr('assignee', 'equalto', m.id) | sum(attribute='points')) %}
+      <td class="num">{{ pts }}</td>
+    {% endfor %}
+    {% set ns = namespace(n=0) %}{% for it in backlog['items'] %}{% for t in it.taches %}{% if t.assignee == m.id %}{% set ns.n = ns.n + 1 %}{% endif %}{% endfor %}{% endfor %}
+    <td class="num">{{ ns.n }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="petit">Le PO n'a pas de story à son nom : il est rapporteur des tickets et valide les critères d'acceptation. Sa seule sous-tâche est le guide chauffeur de T3.</p>
+
+<h2>6.4 Sprints : création, objectifs, dates et lancement</h2>
+<p>Les quatre sprints sont créés dans la vue Backlog avec les noms, dates et objectifs des sections 3.1 et 3.2. Pour remplir un sprint, on filtre le backlog sur l'étiquette (<code>labels = planif-S2</code>), on sélectionne les tickets et on les glisse dans le sprint. Au Sprint Planning, le SM lance le sprint (« Start sprint ») en saisissant le Sprint Goal et les dates ; à la Sprint Review, il le termine (« Complete sprint ») et JIRA propose de déplacer les tickets non terminés vers le sprint suivant, ce qui a été fait pour US03.</p>
+
+<h2>6.5 Tableau Scrum pendant le sprint</h2>
+<p>Pendant le sprint, la vue Tableau est l'écran du Daily Scrum. Les cartes passent de To Do à In Progress puis à Done selon les règles de la section 5.1. La branche Git de chaque story porte la clé JIRA (par exemple <code>feature/{{ e.cle_jira }}-12-reserver-places</code>), ce qui permet à l'application GitHub for Jira d'afficher la branche, les commits et la pull request sur le ticket.</p>
+
+<h2>6.6 Roadmap du projet</h2>
+<figure>
+  <img src="{{ uml('roadmap') }}" style="width:172mm">
+  <figcaption>Figure 8. Roadmap : phases du PU, sprints, epics et jalons (source générée : uml/roadmap.puml). Dans JIRA, la vue Timeline montre les mêmes epics avec leurs dates.</figcaption>
+</figure>
+
+<h2>6.7 Rapports JIRA exploités</h2>
+<table>
+  <thead><tr><th style="width:20%">Rapport</th><th>Ce qu'on y lit</th><th style="width:28%">Quand on le consulte</th></tr></thead>
+  <tbody>
+    <tr><td>Burndown Chart</td><td>Points restants jour par jour, ligne directrice, ajouts de périmètre (BUG1 le 25/11).</td><td>Chaque Daily, et en Sprint Review</td></tr>
+    <tr><td>Sprint Report</td><td>Items terminés, non terminés, ajoutés en cours de sprint ; c'est la source de la section 5.3.</td><td>Sprint Review et rétrospective</td></tr>
+    <tr><td>Velocity Chart</td><td>Engagé et terminé par sprint ; sert à calibrer le Sprint Planning suivant.</td><td>Sprint Planning</td></tr>
+  </tbody>
+</table>
+
+{% if captures %}
+<h1 id="annexe">Annexe : captures JIRA</h1>
+{% for c in captures %}
+<figure>
+  <img src="{{ c.chemin }}" style="max-width:100%; max-height:200mm; border:1px solid #d5dbe3">
+  <figcaption>Capture {{ loop.index }}. {{ c.legende }}</figcaption>
+</figure>
+{% endfor %}
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,5 @@
+build/
+tools/*.jar
+livrables/*_BROUILLON.pdf
+__pycache__/
+*.pyc

@@ -1,0 +1,49 @@
+@startuml architecture
+!include _style.iuml
+title Blasa : architecture du système (vue de déploiement)
+skinparam nodesep 30
+skinparam ranksep 40
+
+node "Smartphone du voyageur" as SV {
+  component "PWA Angular\n(espace voyageur)" as PWAV
+}
+node "Smartphone du chauffeur" as SC {
+  component "PWA Angular\n(espace chauffeur, lecteur QR)" as PWAC
+}
+node "Poste du gestionnaire" as PG {
+  component "PWA Angular\n(back-office)" as PWAG
+}
+
+node "Serveur VPS (Docker Compose)" as VPS {
+  component "Nginx\n(HTTPS, fichiers de la PWA)" as NGX
+  package "API NestJS" as API {
+    component "Contrôleurs REST\n+ flux SSE" as CTRL
+    component "Services métier\n(Départs, Réservations,\nPaiements, Billets)" as SVC
+    component "Dépôts\n(TypeORM)" as REPO
+    interface "PaymentGateway" as IPG
+    interface "SmsSender" as ISMS
+  }
+  component "Worker\n(expiration des tenues,\nenvoi des SMS)" as WK
+  database "PostgreSQL" as DB
+  database "Redis\n(file de messages)" as RD
+}
+
+cloud "Passerelle de paiement\n(API REST + notification signée)" as PAY
+cloud "Passerelle SMS" as SMS
+
+PWAV --> NGX : HTTPS / JSON, SSE
+PWAC --> NGX : HTTPS / JSON
+PWAG --> NGX : HTTPS / JSON
+NGX --> CTRL
+CTRL --> SVC
+SVC --> REPO
+REPO --> DB : SQL (UPDATE\nconditionnel atomique)
+SVC ..> IPG
+SVC --> RD : messages
+WK --> RD
+WK --> DB
+WK ..> ISMS
+IPG ..> PAY : adaptateur
+ISMS ..> SMS : adaptateur
+PAY --> NGX : notification de paiement\n(signée, idempotente)
+@enduml

@@ -1,0 +1,68 @@
+@startuml classes-uc2
+!include _style.iuml
+title UC2 « Réserver et payer une place » : classes de conception par couche
+hide empty members
+skinparam nodesep 30
+skinparam ranksep 40
+
+package "Présentation (contrôleurs)" #f1f6fd {
+  class ReservationController {
+    + reserver(departId, dto : ReserverDto) : ReservationCreeeDto
+  }
+  class PaiementNotificationController {
+    + recevoir(corps, signature) : void
+  }
+}
+
+package "Métier (services)" #f0f7f1 {
+  class ReservationService {
+    + reserver(departId, nbPlaces, voyageurId) : Reservation
+    + expirerTenues(maintenant) : int
+  }
+  class PaiementService {
+    + ouvrirSession(reservation) : URL
+    + traiterNotification(notif) : void
+  }
+  class BilletService {
+    + emettre(reservation) : Billet
+  }
+  interface PaymentGateway {
+    + creerPaiement(montant, retour) : SessionPaiement
+    + verifierSignature(corps, signature) : boolean
+    + rembourser(transactionId) : void
+  }
+}
+
+package "Accès aux données (dépôts)" #fdf4ec {
+  class DepartRepository {
+    + prendrePlaces(departId, n) : boolean
+    + libererPlaces(departId, n) : void
+  }
+  class ReservationRepository
+  class PaiementRepository {
+    + enregistrerSiNouveau(p) : boolean
+  }
+}
+
+package "Infrastructure" #f4f4f4 {
+  class PasserelleHttpAdapter
+  class PasserelleSimulee
+}
+
+ReservationController --> ReservationService
+PaiementNotificationController --> PaiementService
+ReservationService --> DepartRepository
+ReservationService --> ReservationRepository
+ReservationService --> PaiementService
+PaiementService --> PaymentGateway
+PaiementService --> PaiementRepository
+PaiementService --> BilletService
+PaymentGateway <|.. PasserelleHttpAdapter
+PaymentGateway <|.. PasserelleSimulee
+
+note right of PasserelleSimulee
+  Utilisée par les tests et en CI :
+  aucun appel réseau, réponses
+  et notifications pilotées par le test.
+end note
+@enduml

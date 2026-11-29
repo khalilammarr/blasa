@@ -1,0 +1,38 @@
+@startuml sequence-uc2-paiement
+!include _style.iuml
+title UC2 (2/2) : confirmer le paiement (notification de la passerelle)
+autonumber
+skinparam defaultFontSize 13
+hide footbox
+
+participant "Passerelle\nde paiement" as EXT
+box "API NestJS" #f7f9fc
+  participant "PaiementNotification\nController" as NC
+  participant "Paiement\nService" as PS
+  participant "Depart\nRepository" as DR
+end box
+database PostgreSQL as DB
+
+EXT -> NC : POST /paiements/notification\n(corps signé)
+NC -> PS : traiterNotification(notif)
+PS -> PS : vérifier la signature\n(sinon 401)
+PS -> DB : INSERT paiement ...\nON CONFLICT (transaction_id)\nDO NOTHING
+alt nouvelle transaction et tenue encore valide
+  PS -> DB : UPDATE reservation\nSET statut = 'CONFIRMEE'
+  PS -> PS : émettre le billet\n(jeton QR signé)
+else notification en double
+  PS -> PS : ignorer (idempotence)
+else tenue expirée, places encore libres
+  PS -> DR : prendrePlaces(42, 2)
+  PS -> DB : UPDATE reservation\nSET statut = 'CONFIRMEE'
+else tenue expirée, départ devenu complet
+  PS -> EXT : rembourser(transactionId)
+end
+NC --> EXT : 200
+
+note over PS, DB
+  Toutes les 30 s, le worker passe les tenues dépassées
+  à EXPIREE et rend leurs places (places_occupees - n)
+  dans la même transaction.
+end note
+@enduml

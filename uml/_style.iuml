@@ -1,0 +1,29 @@
+' Style commun aux diagrammes de Blasa
+skinparam defaultFontName "Noto Sans"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam ArrowColor #3d4a5c
+skinparam ArrowThickness 1.2
+skinparam ActorBorderColor #3d4a5c
+skinparam ActorBackgroundColor #ffffff
+skinparam UsecaseBorderColor #3d4a5c
+skinparam UsecaseBackgroundColor #f4f7fb
+skinparam RectangleBorderColor #3d4a5c
+skinparam ClassBorderColor #3d4a5c
+skinparam ClassBackgroundColor #f9fafc
+skinparam ClassHeaderBackgroundColor #e8eef6
+skinparam NoteBorderColor #9aa6b6
+skinparam NoteBackgroundColor #fffdf3
+skinparam PackageBorderColor #7b8794
+skinparam ComponentBorderColor #3d4a5c
+skinparam ComponentBackgroundColor #f4f7fb
+skinparam NodeBorderColor #3d4a5c
+skinparam NodeBackgroundColor #ffffff
+skinparam DatabaseBorderColor #3d4a5c
+skinparam DatabaseBackgroundColor #f4f7fb
+skinparam SequenceLifeLineBorderColor #9aa6b6
+skinparam SequenceParticipantBorderColor #3d4a5c
+skinparam SequenceParticipantBackgroundColor #f4f7fb
+skinparam SequenceGroupBorderColor #7b8794
+skinparam SequenceBoxBorderColor #c5ccd6

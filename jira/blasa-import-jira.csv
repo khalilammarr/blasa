@@ -1,0 +1,191 @@
+Issue Id,Parent,Issue Type,Summary,Description,Priority,Story Points,Labels,Labels
+1,,Epic,EP1 · Socle technique et sécurité,"Dépôt, intégration continue, comptes et déploiement. Sans ce socle, aucune autre story ne peut être livrée.",Highest,,ep1,
+2,,Epic,EP2 · Consultation des départs,"Voir les louages en chargement sur une ligne et leurs places restantes.
+
+Cas d'utilisation : UC1",Highest,,ep2,
+3,,Epic,EP3 · Réservation et paiement,"Réserver, tenir les places pendant le paiement, payer en ligne, recevoir un billet. Contient l'UC à risque.
+
+Cas d'utilisation : UC2",Highest,,ep3,
+4,,Epic,EP4 · Chargement à la station,"Côté chauffeur : ouvrir un départ, vendre en espèces, scanner les billets, déclarer le départ.
+
+Cas d'utilisation : UC4, UC5",Highest,,ep4,
+5,,Epic,EP5 · Notifications,"Alerte SMS de départ imminent envoyée aux voyageurs qui ont réservé.
+
+Cas d'utilisation : UC2, UC5",High,,ep5,
+6,,Epic,EP6 · Annulation et remboursement,"Annuler une réservation dans le délai autorisé et être remboursé.
+
+Cas d'utilisation : UC3",Medium,,ep6,
+7,,Epic,EP7 · Administration de la station,"Lignes, tarifs réglementés, tour de rôle des louages, statistiques.
+
+Cas d'utilisation : UC6",Medium,,ep7,
+101,1,Task,"T1 · Initialiser le dépôt, les projets NestJS et Angular et la CI","Mettre en place le dépôt GitHub, les squelettes NestJS (API) et Angular (PWA) et un pipeline d'intégration continue qui exécute les tests à chaque pull request.
+
+Critères d'acceptation :
+* Une pull request vers main déclenche le lint, les tests unitaires et les tests d'intégration (PostgreSQL en conteneur de service) dans GitHub Actions.
+* La branche main est protégée : on n'y fusionne que par pull request relue, avec une CI verte.
+* Un premier test automatisé passe dans la CI.",Highest,3,planif-S1,moscow-must
+102,1,Story,US02 · Connexion du chauffeur,"En tant que chauffeur, je souhaite me connecter avec le compte créé par le gestionnaire de station afin d'accéder aux fonctions de chargement de mon louage.
+
+Critères d'acceptation :
+* Étant donné un compte chauffeur créé par le gestionnaire, quand le chauffeur saisit son numéro de téléphone et son mot de passe, alors il arrive sur l'écran de chargement de son louage.
+* Étant donné cinq échecs de connexion consécutifs, alors le compte est bloqué pendant 15 minutes.
+* Étant donné un utilisateur connecté en tant que voyageur, quand il appelle une route réservée aux chauffeurs, alors il reçoit un refus (HTTP 403).",High,3,planif-S1,moscow-must
+103,4,Story,US08 · Ouvrir un départ,"En tant que chauffeur, je souhaite ouvrir un départ quand mon louage arrive à son tour de chargement afin de permettre aux voyageurs d'y réserver une place.
+
+Critères d'acceptation :
+* Étant donné un chauffeur connecté dont le louage est en tête du tour de rôle, quand il ouvre un départ, alors le départ apparaît sur la ligne avec 8 places libres.
+* Étant donné un chauffeur qui a déjà un départ ouvert, quand il tente d'en ouvrir un second, alors l'opération est refusée.
+* Étant donné un chauffeur qui n'est pas en tête du tour, quand il tente d'ouvrir un départ, alors un message lui indique sa position dans la file.",Highest,3,planif-S1,moscow-must
+104,3,Story,US05 · Réserver 1 à 4 places,"En tant que voyageur, je souhaite réserver de 1 à 4 places dans un louage en chargement afin d'être sûr de partir avec lui.
+
+Critères d'acceptation :
+* Étant donné un départ ouvert avec 3 places libres, quand je réserve 2 places, alors ces places sont tenues à mon nom pendant 5 minutes et le départ affiche 1 place libre.
+* Étant donné un départ avec 1 seule place libre, quand 50 demandes d'une place arrivent au même instant, alors exactement une réussit et les 49 autres reçoivent la réponse « complet » (HTTP 409).
+* Étant donné une tenue non payée, quand les 5 minutes sont écoulées, alors les places sont libérées et redeviennent réservables.
+* Je ne peux ni réserver plus de 4 places, ni réserver sur un départ complet ou parti.",Highest,8,planif-S1,moscow-must
+105,2,Story,US03 · Voir les départs d'une ligne,"En tant que voyageur, je souhaite voir les louages en chargement sur une ligne avec leurs places restantes afin de choisir celui qui partira le plus tôt.
+
+Critères d'acceptation :
+* Étant donné la ligne Tunis → Sousse, quand je l'ouvre, alors je vois les départs en chargement dans l'ordre du tour de rôle, avec les places restantes (par exemple 3/8) et le tarif.
+* Un départ complet ou déjà parti n'est pas proposé à la réservation.
+* La page s'affiche en moins de 3 secondes sur une connexion 3G simulée.
+* L'écran est utilisable en français et en arabe, avec une mise en page de droite à gauche en arabe.",Highest,5,planif-S1,moscow-must
+106,1,Task,AM1 · Amélioration (rétrospective S1) : relecture des pull requests sous 12 h,"Action retenue à la rétrospective du Sprint 1 : ajouter au dépôt un modèle de pull request qui reprend la checklist de la Definition of Done, et appliquer la règle de relecture sous 12 heures.
+
+Critères d'acceptation :
+* Le modèle de pull request contient la checklist de la Definition of Done.
+* À la rétrospective du Sprint 2, aucune pull request n'a attendu plus de 12 heures sa première relecture.",Highest,,planif-S2,moscow-must
+107,3,Story,US06 · Payer la réservation en ligne,"En tant que voyageur, je souhaite payer ma réservation en ligne afin de confirmer mes places sans faire la queue au guichet.
+
+Critères d'acceptation :
+* Étant donné des places tenues, quand je valide, alors je suis redirigé vers la page de la passerelle de paiement avec un montant égal au nombre de places multiplié par le tarif de la ligne.
+* Étant donné un paiement accepté, quand la notification signée de la passerelle arrive, alors la réservation passe à l'état « confirmée ».
+* Étant donné une notification reçue deux fois pour la même transaction, alors un seul billet est émis.
+* Étant donné une notification dont la signature est invalide, alors elle est rejetée (HTTP 401) et journalisée.
+* Étant donné un paiement confirmé après l'expiration de la tenue sur un départ devenu complet, alors le voyageur est remboursé automatiquement.",Highest,8,planif-S2,moscow-must
+108,3,Story,US07 · Recevoir un billet à QR code,"En tant que voyageur, je souhaite recevoir un billet avec un QR code afin de le présenter au chauffeur à l'embarquement.
+
+Critères d'acceptation :
+* Étant donné une réservation confirmée, alors un billet indique la ligne, le louage, le nombre de places et un QR code.
+* Le QR code contient un jeton signé : un jeton modifié, même d'un seul caractère, est refusé.
+* Un billet déjà ouvert reste affichable sans connexion.",High,3,planif-S2,moscow-must
+109,1,Task,T2 · Environnement de recette pour le Product Owner,"Préparer un environnement de recette (Docker Compose) avec des données de démonstration, accessible au Product Owner pour vérifier les critères d'acceptation.
+
+Critères d'acceptation :
+* Une seule commande démarre l'API, la PWA, PostgreSQL et Redis.
+* Les données de démonstration contiennent la ligne Tunis → Sousse, trois louages et leurs chauffeurs.",Medium,2,planif-S3,moscow-should
+110,4,Story,US09 · Enregistrer un passager payant en espèces,"En tant que chauffeur, je souhaite enregistrer un passager qui paie en espèces à la station afin de garder exact, pour tout le monde, le nombre de places restantes.
+
+Critères d'acceptation :
+* Étant donné un départ avec 4 places libres, quand le chauffeur ajoute 2 passagers en espèces, alors tous les voyageurs voient 2 places libres.
+* Étant donné 1 place libre, quand un voyageur réserve en ligne et que le chauffeur ajoute un passager au même instant, alors une seule des deux opérations réussit et l'autre reçoit « complet ».
+* Le chauffeur peut annuler un ajout erroné pendant 2 minutes.",Highest,5,planif-S3,moscow-must
+111,4,Story,US10 · Scanner les billets à l'embarquement,"En tant que chauffeur, je souhaite scanner le QR code des billets à l'embarquement afin de vérifier que chaque passager a payé sa place.
+
+Critères d'acceptation :
+* Étant donné un billet valide de son départ, quand le chauffeur le scanne, alors le passager est marqué « embarqué ».
+* Un billet déjà scanné, un billet d'un autre départ ou un jeton falsifié est refusé avec un message qui en donne la raison.
+* Le scan fonctionne avec l'appareil photo d'un smartphone Android d'entrée de gamme.",High,5,planif-S3,moscow-must
+112,5,Story,US12 · Alerte SMS de départ imminent,"En tant que voyageur ayant réservé, je souhaite recevoir un SMS quand mon louage atteint 6 places occupées sur 8 afin d'arriver à la station avant son départ.
+
+Critères d'acceptation :
+* Étant donné un départ qui passe à 6 places occupées sur 8, alors chaque voyageur ayant réservé et pas encore embarqué reçoit un SMS en moins d'une minute.
+* Un voyageur ne reçoit jamais deux fois la même alerte pour le même départ.
+* Un envoi qui échoue est retenté trois fois, puis signalé dans le journal.",High,5,planif-S3,moscow-must
+113,4,Story,US11 · Déclarer le départ,"En tant que chauffeur, je souhaite déclarer le départ afin de clôturer les ventes et libérer le tour pour le louage suivant.
+
+Critères d'acceptation :
+* Étant donné un départ déclaré, alors plus aucune réservation ni vente en espèces n'est possible sur ce départ.
+* Les voyageurs qui ont payé sans embarquer sont marqués « absents », selon la règle affichée au moment de la réservation.
+* Le louage suivant dans le tour de rôle peut ouvrir son départ.",High,3,planif-S4,moscow-must
+114,2,Story,US04 · Places restantes mises à jour en direct,"En tant que voyageur, je souhaite que le nombre de places restantes se mette à jour sans recharger la page afin de partir à la station au bon moment.
+
+Critères d'acceptation :
+* Étant donné une place prise en ligne ou à la station, alors la page de la ligne affiche le nouveau nombre en moins de 3 secondes, sans rechargement.
+* Étant donné une coupure réseau, alors la page affiche « hors ligne » et reprend les mises à jour à la reconnexion.",Medium,5,planif-S4,moscow-should
+115,6,Story,US13 · Annuler une réservation,"En tant que voyageur, je souhaite annuler ma réservation avant l'alerte de départ imminent afin d'être remboursé.
+
+Critères d'acceptation :
+* Étant donné une réservation confirmée et une alerte de départ imminent pas encore envoyée, quand j'annule, alors mes places sont libérées et le remboursement est demandé à la passerelle.
+* Après l'alerte de départ imminent, le bouton d'annulation est remplacé par un message qui rappelle la règle.
+* Je reçois un SMS qui confirme l'annulation et le montant remboursé.",Medium,5,planif-S4,moscow-should
+116,7,Story,US14 · Créer une ligne et son tarif réglementé,"En tant que gestionnaire de station, je souhaite créer une ligne avec son tarif réglementé afin d'afficher aux voyageurs les prix en vigueur.
+
+Critères d'acceptation :
+* Étant donné une ligne créée (station de départ, destination, tarif en dinars), alors elle apparaît dans la recherche des voyageurs.
+* Un tarif ne peut pas être modifié pendant qu'un départ de la ligne est en chargement.
+* Chaque modification de tarif est journalisée avec son auteur, sa date, l'ancien et le nouveau tarif.",Medium,3,planif-S4,moscow-should
+117,1,Task,T3 · Déployer la version pilote,"Déployer Blasa sur un serveur (VPS) pour la ligne pilote et livrer un guide d'utilisation au chauffeur.
+
+Critères d'acceptation :
+* L'application est servie en HTTPS et la base est sauvegardée chaque jour.
+* Un guide chauffeur d'une page existe en français et en arabe.
+* Le tag v1.0-pilote est posé sur le commit déployé.",High,3,planif-S4,moscow-must
+118,7,Story,US15 · Gérer le tour de rôle des louages,"En tant que gestionnaire de station, je souhaite consulter et corriger l'ordre de passage des louages afin de faire respecter le tour de rôle.
+
+Critères d'acceptation :
+* Le gestionnaire voit, pour chaque ligne, la file des louages dans l'ordre d'arrivée.
+* Il peut déplacer un louage dans la file en saisissant un motif, qui est journalisé.
+* Les chauffeurs concernés voient leur nouvelle position.",Low,5,backlog,moscow-could
+119,1,Story,US01 · Compte voyageur vérifié par SMS,"En tant que voyageur, je souhaite retrouver mes réservations grâce à mon numéro de téléphone vérifié par code SMS afin de ne pas perdre mes billets si je change de téléphone.
+
+Critères d'acceptation :
+* Un code à 6 chiffres est envoyé par SMS, valable 5 minutes, avec trois essais au maximum.
+* Une fois connecté, je vois mes réservations passées et à venir.",Low,5,backlog,moscow-could
+120,7,Story,US16 · Statistiques de ventes par canal,"En tant que gestionnaire de station, je souhaite consulter le nombre de places vendues en ligne et à la station par jour afin de suivre l'adoption du service.
+
+Critères d'acceptation :
+* Un tableau donne, par jour et par ligne, les places vendues en ligne et en espèces.
+* Le tableau s'exporte en CSV.",Low,3,backlog,moscow-could
+1001,101,Sub-task,"Créer le dépôt, la convention de branches et le modèle de pull request",Sous-tâche de T1.,Highest,,planif-S1,
+1002,101,Sub-task,Écrire le workflow GitHub Actions avec un service PostgreSQL,Sous-tâche de T1.,Highest,,planif-S1,
+1003,101,Sub-task,Générer les squelettes NestJS et Angular,Sous-tâche de T1.,Highest,,planif-S1,
+1004,102,Sub-task,API d'authentification (JWT) et rôle chauffeur,Sous-tâche de US02.,High,,planif-S1,
+1005,102,Sub-task,Écran de connexion du chauffeur,Sous-tâche de US02.,High,,planif-S1,
+1006,102,Sub-task,Blocage après cinq échecs et tests unitaires,Sous-tâche de US02.,High,,planif-S1,
+1007,103,Sub-task,Route POST /departs avec contrôle du tour de rôle,Sous-tâche de US08.,Highest,,planif-S1,
+1008,103,Sub-task,Écran chauffeur « Ouvrir un départ »,Sous-tâche de US08.,Highest,,planif-S1,
+1009,103,Sub-task,Tests unitaires de la règle « un seul départ ouvert par chauffeur »,Sous-tâche de US08.,Highest,,planif-S1,
+1010,104,Sub-task,Modèle Départ / Réservation et migration (contrainte CHECK sur le compteur),Sous-tâche de US05.,Highest,,planif-S1,
+1011,104,Sub-task,"Route POST /departs/{id}/reservations : contrôleur, service, dépôt",Sous-tâche de US05.,Highest,,planif-S1,
+1012,104,Sub-task,Prise de places par UPDATE conditionnel atomique,Sous-tâche de US05.,Highest,,planif-S1,
+1013,104,Sub-task,Tâche planifiée d'expiration des tenues (toutes les 30 s),Sous-tâche de US05.,Highest,,planif-S1,
+1014,104,Sub-task,Test d'intégration : 50 requêtes simultanées sur la dernière place,Sous-tâche de US05.,Highest,,planif-S1,
+1015,104,Sub-task,Écran de réservation avec compte à rebours,Sous-tâche de US05.,Highest,,planif-S1,
+1016,105,Sub-task,Route GET /lignes/{id}/departs,Sous-tâche de US03.,Highest,,planif-S1,
+1017,105,Sub-task,Écran de liste des départs (FR / AR),Sous-tâche de US03.,Highest,,planif-S1,
+1018,105,Sub-task,Mesure du temps d'affichage sur 3G simulée,Sous-tâche de US03.,Highest,,planif-S1,
+1019,107,Sub-task,"Adaptateur de passerelle derrière l'interface PaymentGateway, avec un simulateur pour les tests",Sous-tâche de US06.,Highest,,planif-S2,
+1020,107,Sub-task,Création de la session de paiement et redirection,Sous-tâche de US06.,Highest,,planif-S2,
+1021,107,Sub-task,Notification de paiement : vérification de signature et traitement idempotent,Sous-tâche de US06.,Highest,,planif-S2,
+1022,107,Sub-task,Paiement reçu après expiration : réattribution ou remboursement,Sous-tâche de US06.,Highest,,planif-S2,
+1023,107,Sub-task,Compte marchand de test et secrets dans GitHub,Sous-tâche de US06.,Highest,,planif-S2,
+1024,108,Sub-task,Émission du billet et jeton QR signé (HMAC),Sous-tâche de US07.,High,,planif-S2,
+1025,108,Sub-task,Écran billet disponible hors connexion (cache de la PWA),Sous-tâche de US07.,High,,planif-S2,
+1026,109,Sub-task,"Fichier Docker Compose (API, PWA, PostgreSQL, Redis)",Sous-tâche de T2.,Medium,,planif-S3,
+1027,109,Sub-task,Jeu de données de démonstration,Sous-tâche de T2.,Medium,,planif-S3,
+1028,110,Sub-task,Route d'ajout de passagers à la station (même UPDATE atomique que US05),Sous-tâche de US09.,Highest,,planif-S3,
+1029,110,Sub-task,Bouton « + Passager espèces » et annulation sous 2 minutes,Sous-tâche de US09.,Highest,,planif-S3,
+1030,110,Sub-task,Test d'intégration : vente à la station et réservation en ligne simultanées,Sous-tâche de US09.,Highest,,planif-S3,
+1031,110,Sub-task,"Journal d'audit des mouvements de places (canal, auteur, date)",Sous-tâche de US09.,Highest,,planif-S3,
+1032,110,Sub-task,"Test de charge : 200 voyageurs actifs sur la ligne, 95e centile < 500 ms",Sous-tâche de US09.,Highest,,planif-S3,
+1033,111,Sub-task,Lecture du QR code par la caméra dans la PWA,Sous-tâche de US10.,High,,planif-S3,
+1034,111,Sub-task,"Route de validation du billet (déjà scanné, autre départ, signature)",Sous-tâche de US10.,High,,planif-S3,
+1035,111,Sub-task,Essai sur un smartphone Android d'entrée de gamme,Sous-tâche de US10.,High,,planif-S3,
+1036,112,Sub-task,"Adaptateur SMS derrière une interface, avec un simulateur",Sous-tâche de US12.,High,,planif-S3,
+1037,112,Sub-task,File de messages et worker avec trois tentatives,Sous-tâche de US12.,High,,planif-S3,
+1038,112,Sub-task,Déclenchement au seuil de 6/8 sans doublon,Sous-tâche de US12.,High,,planif-S3,
+1039,113,Sub-task,Changement d'état du départ et clôture des ventes,Sous-tâche de US11.,High,,planif-S4,
+1040,113,Sub-task,Marquage des absents,Sous-tâche de US11.,High,,planif-S4,
+1041,113,Sub-task,Bouton « Déclarer le départ » avec confirmation,Sous-tâche de US11.,High,,planif-S4,
+1042,114,Sub-task,Flux d'événements (SSE) des compteurs de places,Sous-tâche de US04.,Medium,,planif-S4,
+1043,114,Sub-task,Mise à jour de la liste et bandeau « hors ligne »,Sous-tâche de US04.,Medium,,planif-S4,
+1044,115,Sub-task,Route d'annulation et contrôle du délai,Sous-tâche de US13.,Medium,,planif-S4,
+1045,115,Sub-task,Remboursement par l'adaptateur de paiement,Sous-tâche de US13.,Medium,,planif-S4,
+1046,115,Sub-task,Bouton d'annulation et message de règle sur le billet,Sous-tâche de US13.,Medium,,planif-S4,
+1047,116,Sub-task,Gestion des lignes et des tarifs (montants en millimes),Sous-tâche de US14.,Medium,,planif-S4,
+1048,116,Sub-task,Écran back-office des lignes,Sous-tâche de US14.,Medium,,planif-S4,
+1049,117,Sub-task,"Déploiement sur le VPS (HTTPS, sauvegarde quotidienne)",Sous-tâche de T3.,High,,planif-S4,
+1050,117,Sub-task,Guide chauffeur en français et en arabe,Sous-tâche de T3.,High,,planif-S4,
+1051,118,Sub-task,Route de réordonnancement avec motif obligatoire,Sous-tâche de US15.,Low,,backlog,
+1052,118,Sub-task,Écran de la file des louages,Sous-tâche de US15.,Low,,backlog,

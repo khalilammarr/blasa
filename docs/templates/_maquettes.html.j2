@@ -1,0 +1,123 @@
+<style>
+.ecrans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 5mm; justify-items: center; margin: 4mm 0 0; }
+.ecran-bloc { break-inside: avoid; text-align: center; }
+.tel { width: 60mm; height: 118mm; border: 2.2mm solid #20252c; border-radius: 6mm; background: #f6f7f9; overflow: hidden; position: relative; font-family: "Noto Sans", sans-serif; text-align: left; font-size: 7.6pt; line-height: 1.3; color: #1c2430; }
+.tel .barre { height: 5mm; background: #20252c; color: #cfd5dd; font-size: 6pt; display: flex; justify-content: space-between; align-items: center; padding: 0 3mm; }
+.tel .entete { background: #c62828; color: #fff; padding: 2.4mm 3mm; display: flex; justify-content: space-between; align-items: center; }
+.tel .marque { font-weight: 700; font-size: 10pt; letter-spacing: 0.2px; }
+.tel .langue { font-size: 6.6pt; border: 1px solid rgba(255,255,255,.6); border-radius: 2mm; padding: 0 1.4mm; }
+.tel .corps { padding: 2.6mm 3mm; }
+.tel .route { font-weight: 700; font-size: 9.6pt; }
+.tel .gris { color: #5f6b7a; font-size: 6.8pt; }
+.tel .carte { background: #fff; border: 1px solid #dde2e8; border-radius: 2.4mm; padding: 2.2mm 2.5mm; margin-top: 2.2mm; }
+.tel .carte.tete { border-color: #c62828; }
+.tel .ligne { display: flex; justify-content: space-between; align-items: center; }
+.tel .places { display: flex; gap: 0.9mm; margin: 1.4mm 0; }
+.tel .places span { width: 3.2mm; height: 3.2mm; border-radius: 0.8mm; background: #c62828; }
+.tel .places span.libre { background: #fff; border: 1px solid #9aa6b6; }
+.tel .bouton { display: block; text-align: center; background: #c62828; color: #fff; border-radius: 2mm; padding: 1.6mm; font-weight: 700; margin-top: 1.6mm; }
+.tel .bouton.second { background: #fff; color: #c62828; border: 1px solid #c62828; }
+.tel .bouton.neutre { background: #20252c; }
+.tel .compteur { text-align: center; background: #fff7e6; border: 1px solid #f2c46d; border-radius: 2mm; padding: 1.6mm; margin: 2mm 0; }
+.tel .compteur b { font-size: 12pt; font-family: "Mono Blasa", monospace; }
+.tel .pas { display: flex; align-items: center; justify-content: center; gap: 4mm; margin: 2mm 0; }
+.tel .pas span { width: 7mm; height: 7mm; border: 1px solid #9aa6b6; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10pt; background: #fff; }
+.tel .pas b { font-size: 14pt; }
+.tel .statut { display: inline-block; background: #e3f4e6; color: #1f6b2c; border-radius: 2mm; padding: 0.4mm 1.8mm; font-weight: 700; font-size: 7pt; }
+.tel .alerte { background: #fff1e6; border-left: 1.2mm solid #e07a1f; padding: 1.6mm 2mm; margin-top: 2mm; font-size: 7pt; }
+.tel .qr { width: 30mm; height: 30mm; margin: 2mm auto 1mm; }
+.tel .qr svg { width: 100%; height: 100%; }
+.tel .grand { font-size: 26pt; font-weight: 700; text-align: center; line-height: 1.1; margin-top: 2mm; }
+.tel[dir="rtl"] { font-family: "Noto Sans Arabic", "Noto Sans", sans-serif; text-align: right; font-size: 8.2pt; }
+.tel[dir="rtl"] .route { font-size: 10.4pt; }
+.tel .liste div { display: flex; justify-content: space-between; border-bottom: 1px solid #e6e9ee; padding: 1mm 0; font-size: 7.4pt; }
+.ecran-bloc figcaption { margin-top: 2mm; max-width: 60mm; }
+</style>
+
+<div class="ecrans">
+
+  <div class="ecran-bloc">
+    <div class="tel">
+      <div class="barre"><span>09:42</span><span>3G ▮▮▮</span></div>
+      <div class="entete"><span class="marque">Blasa</span><span class="langue">FR · عربي</span></div>
+      <div class="corps">
+        <div class="route">Tunis → Sousse</div>
+        <div class="gris">Tarif réglementé : 12,500 DT la place</div>
+        <div class="carte tete">
+          <div class="ligne"><b>Louage 186 TU 2741</b><span class="gris">1er du tour</span></div>
+          <div class="places"><span></span><span></span><span></span><span></span><span></span><span></span><span class="libre"></span><span class="libre"></span></div>
+          <div class="ligne"><span><b>2 places</b> restantes</span><span class="gris">départ ≈ 10 min</span></div>
+          <span class="bouton">Réserver</span>
+        </div>
+        <div class="carte">
+          <div class="ligne"><b>Louage 203 TU 518</b><span class="gris">2e du tour</span></div>
+          <div class="places"><span></span><span class="libre"></span><span class="libre"></span><span class="libre"></span><span class="libre"></span><span class="libre"></span><span class="libre"></span><span class="libre"></span></div>
+          <div class="ligne"><span><b>7 places</b> restantes</span><span class="gris">départ ≈ 45 min</span></div>
+          <span class="bouton second">Réserver</span>
+        </div>
+        <div class="carte">
+          <div class="ligne"><b>Louage 177 TU 9032</b><span class="gris">3e du tour</span></div>
+          <div class="gris" style="margin-top:1mm">En attente d'ouverture par le chauffeur</div>
+        </div>
+      </div>
+    </div>
+    <figcaption>Maquette 1. Départs d'une ligne (US03, mise à jour en direct par US04)</figcaption>
+  </div>
+
+  <div class="ecran-bloc">
+    <div class="tel">
+      <div class="barre"><span>09:43</span><span>3G ▮▮▮</span></div>
+      <div class="entete"><span class="marque">Blasa</span><span class="langue">FR · عربي</span></div>
+      <div class="corps">
+        <div class="gris">Tunis → Sousse · Louage 186 TU 2741</div>
+        <div class="route" style="margin-top:1mm">Combien de places ?</div>
+        <div class="pas"><span>−</span><b>2</b><span>+</span></div>
+        <div class="gris" style="text-align:center">de 1 à 4 places par réservation</div>
+        <div class="compteur">Places tenues pour vous<br><b>04:32</b></div>
+        <div class="ligne" style="margin-top:2mm"><span>2 × 12,500 DT</span><b>25,000 DT</b></div>
+        <span class="bouton" style="margin-top:3mm">Payer 25,000 DT</span>
+        <p class="gris" style="margin-top:2.5mm; text-align:left">Paiement sur la page sécurisée de la passerelle. Annulation remboursée jusqu'à l'alerte de départ imminent.</p>
+      </div>
+    </div>
+    <figcaption>Maquette 2. Réservation et tenue de 5 minutes (US05, US06, correction BUG2)</figcaption>
+  </div>
+
+  <div class="ecran-bloc">
+    <div class="tel">
+      <div class="barre"><span>10:05</span><span>3G ▮▮▯</span></div>
+      <div class="entete"><span class="marque">Blasa</span><span class="langue">FR · عربي</span></div>
+      <div class="corps">
+        <div class="ligne"><span class="route">Mon billet</span><span class="statut">Confirmé</span></div>
+        <div class="qr">{{ qr }}</div>
+        <div style="text-align:center"><b>Tunis → Sousse</b><br><span class="gris">Louage 186 TU 2741 · 2 places · 25,000 DT</span></div>
+        <div class="alerte"><b>Départ imminent</b> : 6 places sur 8 sont occupées. Présentez-vous au louage.</div>
+        <span class="bouton second" style="margin-top:2.5mm">Annulation fermée</span>
+        <p class="gris" style="margin-top:1.5mm">Billet disponible sans connexion.</p>
+      </div>
+    </div>
+    <figcaption>Maquette 3. Billet à QR code et alerte de départ imminent (US07, US12, US13)</figcaption>
+  </div>
+
+  <div class="ecran-bloc">
+    <div class="tel" dir="rtl" lang="ar">
+      <div class="barre" dir="ltr"><span>10:06</span><span>3G ▮▮▯</span></div>
+      <div class="entete"><span class="marque">بلاصة · السائق</span><span class="langue">عربي · FR</span></div>
+      <div class="corps">
+        <div class="route">تونس ← سوسة</div>
+        <div class="gris">اللواج 186 تونس 2741</div>
+        <div class="grand"><span dir="ltr">6 / 8</span></div>
+        <div style="text-align:center" class="gris">مقاعد مشغولة</div>
+        <span class="bouton">+ راكب يدفع نقدًا</span>
+        <span class="bouton neutre">مسح تذكرة</span>
+        <span class="bouton second">الإعلان عن الانطلاق</span>
+        <div class="liste" style="margin-top:2mm">
+          <div><span>حجز عبر التطبيق · مقعدان</span><span>صعد</span></div>
+          <div><span>حجز عبر التطبيق · مقعدان</span><span>في الانتظار</span></div>
+          <div><span>نقدًا في المحطة · مقعدان</span><span>صعد</span></div>
+        </div>
+      </div>
+    </div>
+    <figcaption>Maquette 4. Écran du chauffeur en arabe, de droite à gauche (US09, US10, US11)</figcaption>
+  </div>
+
+</div>

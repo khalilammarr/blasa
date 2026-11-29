@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>{% block titre %}{% endblock %}</title>
+<style>
+@font-face { font-family: "Mono Blasa"; font-weight: 400; src: local("NotoSansMono-Regular"), local("Noto Sans Mono Regular"), url("file:///usr/share/fonts/noto/NotoSansMono-Regular.ttf"); }
+@font-face { font-family: "Mono Blasa"; font-weight: 700; src: local("NotoSansMono-Bold"), local("Noto Sans Mono Bold"), url("file:///usr/share/fonts/noto/NotoSansMono-Bold.ttf"); }
+@page {
+  size: A4;
+  margin: 18mm 17mm 18mm 17mm;
+  @bottom-left { content: "{% block pied %}{% endblock %}"; font: 8pt "Noto Sans", sans-serif; color: #7b8794; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 8pt "Noto Sans", sans-serif; color: #7b8794; }
+}
+@page :first {
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+@page paysage { size: A4 landscape; margin: 14mm 15mm 14mm 15mm; }
+.paysage { page: paysage; }
+
+:root {
+  --encre: #1c2430;
+  --encre-2: #4f5b6b;
+  --filet: #d5dbe3;
+  --fond-entete: #eef2f7;
+  --accent: #1d4e89;
+  --rouge: #a12a2a;
+}
+* { box-sizing: border-box; }
+html { font-family: "Noto Serif", Georgia, serif; font-size: 10.2pt; color: var(--encre); line-height: 1.45; }
+body { margin: 0; }
+h1, h2, h3, h4, .sans, table, figcaption, .encart, .couverture { font-family: "Noto Sans", Arial, sans-serif; }
+h1 { font-size: 17pt; color: var(--accent); margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 1.5px solid var(--accent); break-before: page; }
+h1.premier { break-before: auto; }
+h2 { font-size: 12.5pt; color: var(--encre); margin: 6mm 0 2mm; break-after: avoid; }
+h3 { font-size: 10.8pt; color: var(--encre-2); margin: 4.5mm 0 1.5mm; break-after: avoid; }
+p { margin: 0 0 2.4mm; text-align: justify; hyphens: auto; }
+ul, ol { margin: 0 0 2.4mm; padding-left: 5.5mm; }
+li { margin-bottom: 1mm; }
+code, .mono { font-family: "Mono Blasa", "DejaVu Sans Mono", monospace; font-size: 8.6pt; font-variant-ligatures: none; }
+td code { white-space: nowrap; }
+table.fixe { table-layout: fixed; }
+pre { font-variant-ligatures: none; font-family: "Mono Blasa", "DejaVu Sans Mono", monospace; font-size: 8.2pt; background: #f5f7fa; border: 1px solid var(--filet); border-radius: 4px; padding: 2.5mm 3mm; white-space: pre-wrap; break-inside: avoid; line-height: 1.35; }
+strong { font-weight: 700; }
+
+table { width: 100%; border-collapse: collapse; font-size: 8.6pt; line-height: 1.35; margin: 1mm 0 3.5mm; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { background: var(--fond-entete); text-align: left; font-weight: 600; color: var(--encre); }
+th, td { border: 1px solid var(--filet); padding: 1.4mm 1.8mm; vertical-align: top; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+td.centre, th.centre { text-align: center; }
+td.nowrap { white-space: nowrap; }
+tr.total td { font-weight: 600; background: #f8f9fb; }
+.etiquette { display: inline-block; font-size: 7.4pt; padding: 0 1.4mm; border-radius: 2mm; background: #eef2f7; color: var(--encre-2); white-space: nowrap; }
+.etiquette.risque { background: #fbe3e1; color: var(--rouge); }
+.etiquette.tech { background: #f9e3cf; color: #8a4a17; }
+.etiquette.fonc { background: #dce9f9; color: #24518a; }
+
+figure { margin: 3mm 0 4mm; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; }
+figcaption { font-size: 8.4pt; color: var(--encre-2); margin-top: 1.5mm; }
+
+.encart { border-left: 3px solid var(--accent); background: #f4f7fb; padding: 2.5mm 3.5mm; margin: 2mm 0 3.5mm; font-size: 9.3pt; break-inside: avoid; }
+.encart p:last-child { margin-bottom: 0; }
+.encart.rouge { border-left-color: var(--rouge); background: #fdf3f2; }
+.objectif { font-family: "Noto Serif", serif; font-style: italic; font-size: 10.6pt; }
+
+.couverture { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; }
+.couverture .haut { font-size: 9.5pt; color: var(--encre-2); line-height: 1.5; }
+.couverture .milieu { margin-top: 12mm; }
+.couverture .module { font-size: 11pt; color: var(--encre-2); margin-bottom: 4mm; }
+.couverture .titre { font-size: 26pt; font-weight: 700; color: var(--accent); line-height: 1.15; }
+.couverture .sous-titre { font-size: 14pt; color: var(--encre); margin-top: 3mm; }
+.couverture .projet { margin-top: 12mm; font-size: 12pt; }
+.couverture .projet b { font-size: 15pt; color: var(--rouge); }
+.couverture table { font-size: 9.5pt; width: 70%; }
+.couverture .bas { font-size: 9.5pt; color: var(--encre-2); }
+.brouillon { color: var(--rouge); font-weight: 700; border: 1.5px solid var(--rouge); padding: 1.5mm 3mm; display: inline-block; margin-top: 4mm; }
+
+.sommaire { font-family: "Noto Sans", sans-serif; font-size: 9.6pt; columns: 2; column-gap: 10mm; }
+.sommaire ol { padding-left: 4mm; margin: 0; }
+.sommaire li { margin-bottom: 0.8mm; break-inside: avoid; }
+.sommaire a { color: var(--encre); text-decoration: none; }
+
+.deux-col { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+.garder { break-inside: avoid; }
+.saut { break-before: page; }
+.petit { font-size: 8.6pt; color: var(--encre-2); }
+{% block style %}{% endblock %}
+</style>
+</head>
+<body>
+{% block contenu %}{% endblock %}
+</body>
+</html>

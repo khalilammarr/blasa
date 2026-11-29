@@ -1,0 +1,38 @@
+@startgantt roadmap
+' Fichier généré par scripts/build.py à partir de data/ : ne pas modifier à la main.
+language fr
+printscale daily zoom 1
+skinparam defaultFontName "Noto Sans"
+Project starts 2026-11-16
+-- Phases du Processus unifié et sprints --
+[Étude préliminaire] starts 2026-11-16 and ends 2026-11-22
+[Étude préliminaire] is colored in #eef1f5/#5b6573
+[It1 Élaboration · Sprint 1] starts 2026-11-23 and ends 2026-11-29
+[It1 Élaboration · Sprint 1] is colored in #ffffff/#3d4a5c
+[It2 Construction · Sprint 2] starts 2026-11-30 and ends 2026-12-06
+[It2 Construction · Sprint 2] is colored in #ffffff/#3d4a5c
+[It2 Construction · Sprint 3] starts 2026-12-07 and ends 2026-12-13
+[It2 Construction · Sprint 3] is colored in #ffffff/#3d4a5c
+[It3 Transition · Sprint 4] starts 2026-12-14 and ends 2026-12-20
+[It3 Transition · Sprint 4] is colored in #ffffff/#3d4a5c
+-- Epics (dates déduites des sprints de leurs items) --
+[EP1 Socle technique et sécurité] starts 2026-11-23 and ends 2026-12-20
+[EP1 Socle technique et sécurité] is colored in #eef1f5/#5b6573
+[EP2 Consultation des départs] starts 2026-11-23 and ends 2026-12-20
+[EP2 Consultation des départs] is colored in #dce9f9/#2f5d9a
+[EP3 Réservation et paiement] starts 2026-11-23 and ends 2026-12-06
+[EP3 Réservation et paiement] is colored in #fbe3e1/#a12a2a
+[EP4 Chargement à la station] starts 2026-11-23 and ends 2026-12-20
+[EP4 Chargement à la station] is colored in #f9e3cf/#a35a1f
+[EP5 Notifications] starts 2026-12-07 and ends 2026-12-13
+[EP5 Notifications] is colored in #e6e1f7/#5a45b0
+[EP6 Annulation et remboursement] starts 2026-12-14 and ends 2026-12-20
+[EP6 Annulation et remboursement] is colored in #d9eedc/#2e6b39
+[EP7 Administration de la station] starts 2026-12-14 and ends 2026-12-20
+[EP7 Administration de la station] is colored in #fff1c7/#8a6a00
+-- Jalons et tags Git --
+[Jalon Vision] happens 2026-11-22
+[Jalon Architecture de base (v0.1-elaboration)] happens 2026-11-29
+[Jalon Version bêta (v0.2-construction)] happens 2026-12-13
+[Jalon Produit livré (v1.0-pilote)] happens 2026-12-20
+@endgantt
