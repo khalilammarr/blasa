@@ -1,0 +1,22 @@
+# Base de développement et de test. L'environnement de recette complet
+# (API, PWA, PostgreSQL, Redis) arrive avec T2 au Sprint 3.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: blasa
+      POSTGRES_PASSWORD: blasa
+      POSTGRES_DB: blasa
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./api/scripts/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U blasa"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:

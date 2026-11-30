@@ -1,0 +1,49 @@
+:root {
+  --rouge: #c62828;
+  --encre: #1c2430;
+  --gris: #5f6b7a;
+  --fond: #f6f7f9;
+  --bord: #dde2e8;
+  --ambre-fond: #fff7e6;
+  --ambre-bord: #f2c46d;
+  --vert-fond: #e3f4e6;
+  --vert: #1f6b2c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Noto Sans", system-ui, sans-serif;
+  color: var(--encre);
+  background: var(--fond);
+  line-height: 1.4;
+}
+
+main { max-width: 480px; margin: 0 auto; padding: 16px; }
+
+h1 { font-size: 1.3rem; margin: 0 0 4px; }
+.gris { color: var(--gris); font-size: 0.9rem; }
+
+.carte { background: #fff; border: 1px solid var(--bord); border-radius: 10px; padding: 14px; margin-top: 12px; }
+
+label { display: block; font-weight: 600; margin-top: 12px; }
+input {
+  width: 100%; margin-top: 4px; padding: 10px; font-size: 1rem;
+  border: 1px solid #9aa6b6; border-radius: 8px; background: #fff;
+}
+
+button, a.bouton {
+  display: block; width: 100%; margin-top: 14px; padding: 12px; font-size: 1rem; font-weight: 700;
+  color: #fff; background: var(--rouge); border: 0; border-radius: 8px; text-align: center; text-decoration: none; cursor: pointer;
+}
+button.second, a.bouton.second { background: #fff; color: var(--rouge); border: 1px solid var(--rouge); }
+button:disabled { opacity: 0.5; cursor: default; }
+
+.erreur { color: #8e1b1b; background: #fdecec; border-radius: 8px; padding: 10px; margin-top: 12px; }
+.statut { display: inline-block; background: var(--vert-fond); color: var(--vert); border-radius: 6px; padding: 2px 8px; font-weight: 700; font-size: 0.85rem; }
+.compteur { text-align: center; background: var(--ambre-fond); border: 1px solid var(--ambre-bord); border-radius: 8px; padding: 10px; margin-top: 12px; }
+.compteur b { font-family: "Noto Sans Mono", monospace; font-size: 1.6rem; }
+.places { display: flex; gap: 4px; margin: 8px 0; }
+.places span { width: 18px; height: 18px; border-radius: 4px; background: var(--rouge); }
+.places span.libre { background: #fff; border: 1px solid #9aa6b6; }
