@@ -64,6 +64,8 @@ def role_court(role: str) -> str:
         return "BE"
     if "front" in r:
         return "FE"
+    if "devops" in r:
+        return "OPS"
     return "Dev"
 
 

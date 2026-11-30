@@ -46,15 +46,15 @@ items:
     priorite: Highest
     moscow: Must
     sprint: S1
-    assignee: m2
+    assignee: m5
     resultat_s1: done
     criteres:
       - "Une pull request vers main déclenche le lint, les tests unitaires et les tests d'intégration (PostgreSQL en conteneur de service) dans GitHub Actions."
       - "La branche main est protégée : on n'y fusionne que par pull request relue, avec une CI verte."
       - "Un premier test automatisé passe dans la CI."
     taches:
-      - {titre: "Créer le dépôt, la convention de branches et le modèle de pull request", assignee: m2}
-      - {titre: "Écrire le workflow GitHub Actions avec un service PostgreSQL", assignee: m2}
+      - {titre: "Créer le dépôt, la convention de branches et le modèle de pull request", assignee: m5}
+      - {titre: "Écrire le workflow GitHub Actions avec un service PostgreSQL", assignee: m5}
       - {titre: "Générer les squelettes NestJS et Angular", assignee: m3}
 
   - id: US02
@@ -67,16 +67,16 @@ items:
     priorite: High
     moscow: Must
     sprint: S1
-    assignee: m4
+    assignee: m5
     resultat_s1: done
     criteres:
       - "Étant donné un compte chauffeur créé par le gestionnaire, quand le chauffeur saisit son numéro de téléphone et son mot de passe, alors il arrive sur l'écran de chargement de son louage."
       - "Étant donné cinq échecs de connexion consécutifs, alors le compte est bloqué pendant 15 minutes."
       - "Étant donné un utilisateur connecté en tant que voyageur, quand il appelle une route réservée aux chauffeurs, alors il reçoit un refus (HTTP 403)."
     taches:
-      - {titre: "API d'authentification (JWT) et rôle chauffeur", assignee: m3}
+      - {titre: "API d'authentification (JWT) et rôle chauffeur", assignee: m5}
       - {titre: "Écran de connexion du chauffeur", assignee: m4}
-      - {titre: "Blocage après cinq échecs et tests unitaires", assignee: m3}
+      - {titre: "Blocage après cinq échecs et tests unitaires", assignee: m5}
 
   - id: US08
     type: Story
@@ -122,7 +122,7 @@ items:
       - {titre: "Route POST /departs/{id}/reservations : contrôleur, service, dépôt", assignee: m3}
       - {titre: "Prise de places par UPDATE conditionnel atomique", assignee: m3}
       - {titre: "Tâche planifiée d'expiration des tenues (toutes les 30 s)", assignee: m3}
-      - {titre: "Test d'intégration : 50 requêtes simultanées sur la dernière place", assignee: m2}
+      - {titre: "Test d'intégration : 50 requêtes simultanées sur la dernière place", assignee: m5}
       - {titre: "Écran de réservation avec compte à rebours", assignee: m4}
 
   - id: US03
@@ -187,7 +187,7 @@ items:
       - {titre: "Création de la session de paiement et redirection", assignee: m4}
       - {titre: "Notification de paiement : vérification de signature et traitement idempotent", assignee: m3}
       - {titre: "Paiement reçu après expiration : réattribution ou remboursement", assignee: m3}
-      - {titre: "Compte marchand de test et secrets dans GitHub", assignee: m2}
+      - {titre: "Compte marchand de test et secrets dans GitHub", assignee: m5}
 
   - id: US07
     type: Story
@@ -199,13 +199,13 @@ items:
     priorite: High
     moscow: Must
     sprint: S2
-    assignee: m4
+    assignee: m5
     criteres:
       - "Étant donné une réservation confirmée, alors un billet indique la ligne, le louage, le nombre de places et un QR code."
       - "Le QR code contient un jeton signé : un jeton modifié, même d'un seul caractère, est refusé."
       - "Un billet déjà ouvert reste affichable sans connexion."
     taches:
-      - {titre: "Émission du billet et jeton QR signé (HMAC)", assignee: m3}
+      - {titre: "Émission du billet et jeton QR signé (HMAC)", assignee: m5}
       - {titre: "Écran billet disponible hors connexion (cache de la PWA)", assignee: m4}
 
   - id: T2
@@ -217,13 +217,13 @@ items:
     priorite: Medium
     moscow: Should
     sprint: S3
-    assignee: m2
+    assignee: m5
     criteres:
       - "Une seule commande démarre l'API, la PWA, PostgreSQL et Redis."
       - "Les données de démonstration contiennent la ligne Tunis → Sousse, trois louages et leurs chauffeurs."
     taches:
-      - {titre: "Fichier Docker Compose (API, PWA, PostgreSQL, Redis)", assignee: m2}
-      - {titre: "Jeu de données de démonstration", assignee: m2}
+      - {titre: "Fichier Docker Compose (API, PWA, PostgreSQL, Redis)", assignee: m5}
+      - {titre: "Jeu de données de démonstration", assignee: m5}
 
   # ---------------------------------------------------------------- Sprint 3
   - id: US09
@@ -244,9 +244,9 @@ items:
     taches:
       - {titre: "Route d'ajout de passagers à la station (même UPDATE atomique que US05)", assignee: m3}
       - {titre: "Bouton « + Passager espèces » et annulation sous 2 minutes", assignee: m4}
-      - {titre: "Test d'intégration : vente à la station et réservation en ligne simultanées", assignee: m2}
+      - {titre: "Test d'intégration : vente à la station et réservation en ligne simultanées", assignee: m5}
       - {titre: "Journal d'audit des mouvements de places (canal, auteur, date)", assignee: m3}
-      - {titre: "Test de charge : 200 voyageurs actifs sur la ligne, 95e centile < 500 ms", assignee: m2}
+      - {titre: "Test de charge : 200 voyageurs actifs sur la ligne, 95e centile < 500 ms", assignee: m5}
 
   - id: US10
     type: Story
@@ -278,14 +278,14 @@ items:
     priorite: High
     moscow: Must
     sprint: S4
-    assignee: m3
+    assignee: m5
     criteres:
       - "Étant donné un départ déclaré, alors plus aucune réservation ni vente en espèces n'est possible sur ce départ."
       - "Les voyageurs qui ont payé sans embarquer sont marqués « absents », selon la règle affichée au moment de la réservation."
       - "Le louage suivant dans le tour de rôle peut ouvrir son départ."
     taches:
-      - {titre: "Changement d'état du départ et clôture des ventes", assignee: m3}
-      - {titre: "Marquage des absents", assignee: m3}
+      - {titre: "Changement d'état du départ et clôture des ventes", assignee: m5}
+      - {titre: "Marquage des absents", assignee: m5}
       - {titre: "Bouton « Déclarer le départ » avec confirmation", assignee: m4}
 
   - id: US12
@@ -298,14 +298,14 @@ items:
     priorite: High
     moscow: Must
     sprint: S3
-    assignee: m3
+    assignee: m5
     criteres:
       - "Étant donné un départ qui passe à 6 places occupées sur 8, alors chaque voyageur ayant réservé et pas encore embarqué reçoit un SMS en moins d'une minute."
       - "Un voyageur ne reçoit jamais deux fois la même alerte pour le même départ."
       - "Un envoi qui échoue est retenté trois fois, puis signalé dans le journal."
     taches:
       - {titre: "Adaptateur SMS derrière une interface, avec un simulateur", assignee: m3}
-      - {titre: "File de messages et worker avec trois tentatives", assignee: m2}
+      - {titre: "File de messages et worker avec trois tentatives", assignee: m5}
       - {titre: "Déclenchement au seuil de 6/8 sans doublon", assignee: m3}
 
   # ---------------------------------------------------------------- Sprint 4
@@ -394,13 +394,13 @@ items:
     priorite: High
     moscow: Must
     sprint: S4
-    assignee: m2
+    assignee: m5
     criteres:
       - "L'application est servie en HTTPS et la base est sauvegardée chaque jour."
       - "Un guide chauffeur d'une page existe en français et en arabe."
       - "Le tag v1.0-pilote est posé sur le commit déployé."
     taches:
-      - {titre: "Déploiement sur le VPS (HTTPS, sauvegarde quotidienne)", assignee: m2}
+      - {titre: "Déploiement sur le VPS (HTTPS, sauvegarde quotidienne)", assignee: m5}
       - {titre: "Guide chauffeur en français et en arabe", assignee: m1}
 
   # ---------------------------------------------------------------- Product Backlog (non planifié)

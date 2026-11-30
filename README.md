@@ -3,9 +3,39 @@
 Projet du module « Processus unifiés et approches agiles » (INSAT, 2026-2027).
 Blasa (« place » en darija) permet de réserver et de payer une place dans un louage de la ligne Tunis → Sousse, sans survente, avec une alerte SMS avant le départ.
 
-Ce dépôt contient les rendus de la suite du TP1 (2TUP) et du TP2 (Scrum et JIRA), ainsi que les sources qui les produisent.
+Ce dépôt contient :
 
-## Rendus
+- le code de l'application : API NestJS (`api/`) et PWA Angular (`web/`), dans l'état du jalon Architecture de base (Sprint 1, tag `v0.1-elaboration`) ;
+- les rendus de la suite du TP1 (2TUP) et du TP2 (Scrum et JIRA), et les sources qui les produisent.
+
+## Application
+
+État au Sprint 1 : un chauffeur se connecte (US02) et ouvre un départ quand son louage est en tête du tour de rôle (US08) ; un voyageur réserve de 1 à 4 places, tenues 5 minutes (US05). La prise de places passe par un seul `UPDATE` conditionnel et une contrainte `CHECK` : le test d'intégration envoie 50 demandes simultanées sur la dernière place et vérifie qu'une seule réussit. La liste des départs (US03) et le paiement (US06) arrivent au Sprint 2.
+
+```bash
+docker compose up -d postgres          # PostgreSQL de développement (bases blasa et blasa_test)
+cd api && npm install
+npm run db:seed                        # ligne Tunis → Sousse, 3 louages, mot de passe des chauffeurs : blasa-demo
+npm run start:dev                      # API sur http://localhost:3000/api
+npm test && npm run test:e2e           # tests unitaires, puis tests d'intégration sur blasa_test
+
+cd ../web && npm install && npm start  # PWA sur http://localhost:4200 (les appels /api passent au port 3000)
+```
+
+Chauffeurs de démonstration : `22 100 001` (en tête de la file), `22 100 002`, `22 100 003`.
+
+| Route | Rôle | Usage |
+|---|---|---|
+| `POST /api/auth/chauffeurs/connexion` | public | connexion du chauffeur ; 5 échecs bloquent le compte 15 minutes |
+| `POST /api/auth/voyageurs/session` | public | session voyageur par numéro de téléphone |
+| `GET /api/chauffeurs/moi` | chauffeur | louage, position dans la file, départ ouvert |
+| `POST /api/departs` | chauffeur | ouvrir un départ (tête du tour de rôle, un seul à la fois) |
+| `GET /api/departs/:id` | public | places libres, tarif |
+| `POST /api/departs/:id/reservations` | voyageur | tenir 1 à 4 places 5 minutes ; 409 si complet |
+
+La CI (`.github/workflows/ci.yml`) exécute à chaque pull request le lint, le build et les tests de l'API avec un service PostgreSQL, puis les tests et le build de la PWA. Les règles de travail (branches, pull requests, clés JIRA) sont dans `CONTRIBUTING.md`.
+
+## Documents
 
 | Fichier | Contenu |
 |---|---|
@@ -17,7 +47,7 @@ Ce dépôt contient les rendus de la suite du TP1 (2TUP) et du TP2 (Scrum et JIR
 
 ## Avant de rendre
 
-1. Mettez les noms des membres dans `config/equipe.yaml` (et la classe, le lien du dépôt si besoin).
+1. Vérifiez `config/equipe.yaml` : noms, rôles, classe (la ligne « classe » est vide pour l'instant).
 2. Mettez en place le projet JIRA avec `jira/GUIDE_JIRA.md`.
 3. Le Sprint 1 décrit dans le TP2 suit `data/suivi_sprint1.csv`. Faites vivre ce sprint dans JIRA, ou remplacez ces données par vos vrais relevés : le document et JIRA doivent dire la même chose.
 4. Déposez vos captures JIRA dans `captures/` (noms listés dans le guide) : elles s'ajoutent en annexe du TP2.
@@ -39,6 +69,8 @@ Le script vérifie la cohérence des données avant de produire quoi que ce soit
 ## Organisation
 
 ```
+api/                     API NestJS : contrôleurs, services, dépôts TypeORM, migrations, tests
+web/                     PWA Angular : espace chauffeur, réservation
 config/equipe.yaml       équipe, établissement, clé JIRA
 data/backlog.yaml        Product Backlog : epics, stories, tasks, sous-tâches, critères, bugs
 data/sprints.yaml        sprints, objectifs, phases et jalons du PU, capacité

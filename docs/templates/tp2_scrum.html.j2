@@ -47,7 +47,7 @@
   {% if captures %}<li><a href="#annexe">Annexe : captures JIRA</a></li>{% endif %}
 </ol>
 </div>
-<p class="petit" style="margin-top:6mm">Les identifiants US, T, BUG et AM désignent les tickets JIRA du projet {{ e.cle_jira }} : chaque résumé de ticket commence par cet identifiant (par exemple « US05 · Réserver 1 à 4 places »). Dans les tableaux, PO, SM, BE et FE désignent les membres présentés en 1.1.</p>
+<p class="petit" style="margin-top:6mm">Les identifiants US, T, BUG et AM désignent les tickets JIRA du projet {{ e.cle_jira }} : chaque résumé de ticket commence par cet identifiant (par exemple « US05 · Réserver 1 à 4 places »). Dans les tableaux, PO, SM, BE, FE et OPS désignent les membres présentés en 1.1.</p>
 
 <!-- ===================================================================== 1 -->
 <h1 id="s1">1. Organisation de l'équipe Scrum</h1>
@@ -62,9 +62,10 @@
       <td>{{ m.role }}</td>
       <td>
       {% if court[m.id] == 'PO' %}Porte le Product Goal et le Product Backlog ; seul à fixer les priorités. Rédige les user stories et leurs critères d'acceptation avec l'équipe. Accepte ou refuse chaque item en Sprint Review. Représente les voyageurs, les chauffeurs et le gestionnaire de station. Ne code pas ; rédige le guide chauffeur (T3).
-      {% elif court[m.id] == 'SM' %}Garant de l'application de Scrum : anime et limite dans le temps les événements, lève les obstacles (compte marchand de test, téléphone Android de test), tient le tableau JIRA et ses rapports, veille au respect de la Definition of Done. Contribue aussi comme Developer sur la CI, les tests de concurrence et le déploiement.
+      {% elif court[m.id] == 'SM' %}Garant de l'application de Scrum : anime et limite dans le temps les événements, lève les obstacles (compte marchand de test, téléphone Android de test), tient le tableau JIRA et ses rapports, veille au respect de la Definition of Done. Porte l'action d'amélioration retenue à chaque rétrospective (AM1 au Sprint 2). Ne code pas.
       {% elif court[m.id] == 'BE' %}API NestJS, base PostgreSQL, prise de places atomique, intégration de la passerelle de paiement et de la passerelle SMS, tests unitaires et d'intégration.
       {% elif court[m.id] == 'FE' %}PWA Angular (espaces voyageur, chauffeur et back-office), maquettes, interface en français et en arabe, lecteur de QR code, essais sur smartphone.
+      {% elif court[m.id] == 'OPS' %}Dépôt GitHub, intégration continue, tests de concurrence et de charge, Docker Compose et environnement de recette, file de messages et worker, déploiement sur le VPS. Côté code, l'authentification et le billet signé.
       {% else %}Developer.{% endif %}
       </td>
       <td class="num">{{ planning.capacite_heures[m.id] }} h / semaine</td>
@@ -72,10 +73,10 @@
   {% endfor %}
   </tbody>
 </table>
-<p>Les trois Developers (BE, FE et SM pour sa part de développement) possèdent ensemble le Sprint Backlog. Ils estiment les items, se répartissent les sous-tâches sur la base du volontariat et relisent mutuellement leurs pull requests. Les noms de rôles BE et FE indiquent un point fort, pas une frontière : FE prend une sous-tâche d'API quand BE est le goulot, et inversement.</p>
+<p>Les trois Developers (BE, FE et OPS) possèdent ensemble le Sprint Backlog. Ils estiment les items, se répartissent les sous-tâches sur la base du volontariat et relisent mutuellement leurs pull requests. Les noms de rôles BE, FE et OPS indiquent un point fort, pas une frontière : FE prend une sous-tâche d'API quand BE est le goulot, et inversement.</p>
 
 <h2>1.2 Pourquoi cette répartition</h2>
-<p>L'équipe compte quatre personnes, bien en dessous de la limite de dix fixée par le cours. Le Product Owner ne code pas : il accepte ou refuse les stories en Sprint Review, et il ne doit pas valider son propre travail. Le Scrum Master consacre environ la moitié de ses 5 heures hebdomadaires à la facilitation et l'autre moitié à la CI et au déploiement. Le Scrum Guide 2020 n'interdit pas ce cumul ; nous l'avons borné pour que la facilitation reste prioritaire. La capacité de développement est donc d'environ 22 heures par semaine (BE 10 h, FE 10 h, SM 2,5 h).</p>
+<p>L'équipe compte cinq personnes, bien en dessous de la limite de dix fixée par le cours. Le Product Owner ne code pas : il accepte ou refuse les stories en Sprint Review, et il ne doit pas valider son propre travail. Le Scrum Master ne code pas non plus. Le Scrum Guide 2020 lui permettrait de cumuler avec le rôle de Developer, mais à cinq nous pouvons lui laisser ses 4 heures pour la facilitation, les obstacles et le suivi dans JIRA. Les trois Developers ont chacun 8 heures par semaine, soit 24 heures. Une fois retiré le temps d'affinage (10 % au plus, règle du cours), il reste environ 22 heures de développement par sprint.</p>
 
 <h2>1.3 Parties prenantes</h2>
 <p>Les voyageurs de la ligne Tunis → Sousse, les chauffeurs et le gestionnaire de la station sont les utilisateurs que le PO représente. La passerelle de paiement et la passerelle SMS sont des fournisseurs externes : leurs contraintes (signature des notifications, délais) entrent dans le backlog sous forme de critères d'acceptation. L'équipe chargée de la revue croisée du TP1 assiste à la Sprint Review du Sprint 3.</p>
@@ -336,7 +337,7 @@ ALTER TABLE depart ADD CONSTRAINT places_valides
 
 <h2>4.2 Déroulement du Sprint 1 (du {{ S[0].debut | date_courte }} au {{ S[0].fin | date_courte }})</h2>
 <p>Sprint Planning, lundi 23 novembre. Sans vélocité connue, l'équipe s'est engagée sur {{ s1.engage }} points, ce qui correspondait à ses 22 heures de capacité de développement d'après le découpage en sous-tâches. Sprint Goal retenu : « {{ S[0].objectif }} »</p>
-<p>Daily Scrum du mercredi 25. Le test d'intégration de US05, écrit avant la fin de l'implémentation, a donné 2 réservations réussies sur 50 au lieu d'une. BE a ouvert BUG1 en priorité très haute. Le défaut menaçait directement le Sprint Goal : le PO a accepté de l'ajouter au sprint (+2 points) plutôt que de le reporter.</p>
+<p>Daily Scrum du mercredi 25. Le test d'intégration de US05, écrit avant la fin de l'implémentation, a donné 2 réservations réussies sur 50 au lieu d'une. OPS, qui avait écrit le test, a ouvert BUG1 en priorité très haute et BE l'a pris en charge. Le défaut menaçait directement le Sprint Goal : le PO a accepté de l'ajouter au sprint (+2 points) plutôt que de le reporter.</p>
 <p>Daily Scrum du vendredi 27. US03 n'avait qu'une sous-tâche sur trois de terminée. L'équipe a choisi de finir US05 et BUG1, qui portent le Sprint Goal, et d'accepter le risque sur US03.</p>
 <p>Sprint Review, dimanche 29. Démonstration : le chauffeur ouvre un départ, deux voyageurs réservent, puis le test de 50 requêtes simultanées passe dans la CI. Le PO a accepté T1, US02, US08, US05 et BUG1 ({{ s1.realise }} points) et constaté que l'objectif du sprint est atteint. US03 n'est pas terminée : elle repart en tête du Product Backlog. En testant, le PO a remarqué que le compte à rebours repart à 05:00 quand on recharge la page : c'est BUG2, planifié au Sprint 2.</p>
 <p>Sprint Retrospective, dimanche 29.</p>
@@ -425,7 +426,7 @@ ALTER TABLE depart ADD CONSTRAINT places_valides
 <table>
   <tbody>
     <tr><th style="width:30%">Nom et clé</th><td>{{ e.projet }}, clé <code>{{ e.cle_jira }}</code></td></tr>
-    <tr><th>Membres</th><td>Les quatre membres ; le SM est administrateur du projet.</td></tr>
+    <tr><th>Membres</th><td>Les cinq membres ; le SM est administrateur du projet.</td></tr>
     <tr><th>Colonnes du tableau</th><td>To Do, In Progress, Done</td></tr>
     <tr><th>Estimation</th><td>Story Points, sur les stories, les tasks et les bugs ; pas sur les sous-tâches</td></tr>
     <tr><th>Versions (releases)</th><td>{% for s in S if s.tag %}<code>{{ s.tag }}</code> ({{ s.fin | date_courte }}){% if not loop.last %}, {% endif %}{% endfor %} : elles portent les jalons du PU</td></tr>

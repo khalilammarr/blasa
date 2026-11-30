@@ -52,6 +52,7 @@ sprints:
 # Capacité en heures par semaine (étudiants en parallèle des cours).
 capacite_heures:
   m1: 4    # PO : affinage, recette, revue ; ne code pas
-  m2: 5    # SM : facilitation + 50 % de son temps sur la CI et le déploiement
-  m3: 10
-  m4: 10
+  m2: 4    # SM : facilitation, obstacles, suivi JIRA ; ne code pas
+  m3: 8
+  m4: 8
+  m5: 8

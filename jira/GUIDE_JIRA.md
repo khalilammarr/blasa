@@ -10,10 +10,11 @@ Ce guide met en place dans JIRA exactement ce que décrit le rendu TP2. La consi
 2. Créez un projet avec le modèle **Scrum**, de type **géré par l'entreprise** (company-managed). Le type « géré par l'équipe » n'accepte pas l'import qui garde la hiérarchie Epic → Story → Sous-tâche.
 3. Nom : `Blasa`, clé : `BLS`.
 4. Invitez les membres :
-   - Membre 1 (à renseigner) (Product Owner)
-   - Membre 2 (à renseigner) (Scrum Master)
-   - Membre 3 (à renseigner) (Developer (back-end))
-   - Membre 4 (à renseigner) (Developer (front-end))
+   - Sabri Ben Ammar (Product Owner)
+   - Mariem Ben Abid (Scrum Master)
+   - Louay Saidani (Developer (back-end))
+   - Yasmine Ouerghi (Developer (front-end))
+   - Khalil Ammar (Developer (tests et DevOps))
 5. Paramètres du tableau (Board settings) :
    - Colonnes : To Do, In Progress, Done (valeurs par défaut du modèle Scrum).
    - Estimation : Story Points.
@@ -62,28 +63,28 @@ Sans droit d'administrateur, créez les tickets à la main à partir du tableau 
 
 | Ticket | Responsable | Sprint prévu |
 |---|---|---|
-| T1 · Initialiser le dépôt, les projets NestJS et Angular et la CI | Membre 2 (à renseigner) | Sprint 1 |
-| US02 · Connexion du chauffeur | Membre 4 (à renseigner) | Sprint 1 |
-| US08 · Ouvrir un départ | Membre 4 (à renseigner) | Sprint 1 |
-| US05 · Réserver 1 à 4 places | Membre 3 (à renseigner) | Sprint 1 |
-| US03 · Voir les départs d'une ligne | Membre 4 (à renseigner) | Sprint 1 |
-| AM1 · Amélioration (rétrospective S1) : relecture des pull requests sous 12 h | Membre 2 (à renseigner) | Sprint 2 |
-| US06 · Payer la réservation en ligne | Membre 3 (à renseigner) | Sprint 2 |
-| US07 · Recevoir un billet à QR code | Membre 4 (à renseigner) | Sprint 2 |
-| T2 · Environnement de recette pour le Product Owner | Membre 2 (à renseigner) | Sprint 3 |
-| US09 · Enregistrer un passager payant en espèces | Membre 3 (à renseigner) | Sprint 3 |
-| US10 · Scanner les billets à l'embarquement | Membre 4 (à renseigner) | Sprint 3 |
-| US12 · Alerte SMS de départ imminent | Membre 3 (à renseigner) | Sprint 3 |
-| US11 · Déclarer le départ | Membre 3 (à renseigner) | Sprint 4 |
-| US04 · Places restantes mises à jour en direct | Membre 4 (à renseigner) | Sprint 4 |
-| US13 · Annuler une réservation | Membre 3 (à renseigner) | Sprint 4 |
-| US14 · Créer une ligne et son tarif réglementé | Membre 4 (à renseigner) | Sprint 4 |
-| T3 · Déployer la version pilote | Membre 2 (à renseigner) | Sprint 4 |
-| US15 · Gérer le tour de rôle des louages | Membre 4 (à renseigner) | Backlog |
-| US01 · Compte voyageur vérifié par SMS | Membre 3 (à renseigner) | Backlog |
-| US16 · Statistiques de ventes par canal | Membre 4 (à renseigner) | Backlog |
+| T1 · Initialiser le dépôt, les projets NestJS et Angular et la CI | Khalil Ammar | Sprint 1 |
+| US02 · Connexion du chauffeur | Khalil Ammar | Sprint 1 |
+| US08 · Ouvrir un départ | Yasmine Ouerghi | Sprint 1 |
+| US05 · Réserver 1 à 4 places | Louay Saidani | Sprint 1 |
+| US03 · Voir les départs d'une ligne | Yasmine Ouerghi | Sprint 1 |
+| AM1 · Amélioration (rétrospective S1) : relecture des pull requests sous 12 h | Mariem Ben Abid | Sprint 2 |
+| US06 · Payer la réservation en ligne | Louay Saidani | Sprint 2 |
+| US07 · Recevoir un billet à QR code | Khalil Ammar | Sprint 2 |
+| T2 · Environnement de recette pour le Product Owner | Khalil Ammar | Sprint 3 |
+| US09 · Enregistrer un passager payant en espèces | Louay Saidani | Sprint 3 |
+| US10 · Scanner les billets à l'embarquement | Yasmine Ouerghi | Sprint 3 |
+| US12 · Alerte SMS de départ imminent | Khalil Ammar | Sprint 3 |
+| US11 · Déclarer le départ | Khalil Ammar | Sprint 4 |
+| US04 · Places restantes mises à jour en direct | Yasmine Ouerghi | Sprint 4 |
+| US13 · Annuler une réservation | Louay Saidani | Sprint 4 |
+| US14 · Créer une ligne et son tarif réglementé | Yasmine Ouerghi | Sprint 4 |
+| T3 · Déployer la version pilote | Khalil Ammar | Sprint 4 |
+| US15 · Gérer le tour de rôle des louages | Yasmine Ouerghi | Backlog |
+| US01 · Compte voyageur vérifié par SMS | Louay Saidani | Backlog |
+| US16 · Statistiques de ventes par canal | Yasmine Ouerghi | Backlog |
 
-Les responsables des sous-tâches figurent entre parenthèses dans les tableaux de la section 3.3 du TP2 (PO, SM, BE, FE). Le PO est rapporteur (Reporter) de toutes les stories.
+Les responsables des sous-tâches figurent entre parenthèses dans les tableaux de la section 3.3 du TP2 (PO, SM, BE, FE, OPS). Le PO est rapporteur (Reporter) de toutes les stories.
 
 ## 4. Créer les sprints
 
@@ -102,8 +103,8 @@ Attention : US03 a l'étiquette `planif-S1`. Elle n'est pas terminée au Sprint 
 
 Les bugs ne sont pas dans le CSV. Créez-les le jour indiqué, pour que JIRA enregistre l'ajout de périmètre.
 
-- **BUG1 · Deux réservations simultanées obtiennent la dernière place** : type Bug, epic EP3, priorité Highest, 2 story points, assigné à Membre 3 (à renseigner). Créé le 2026-11-25, dans le sprint 1 (ajouté au sprint en cours ; JIRA prévient que le périmètre change : confirmez). Description : Trouvé le 25/11 par le test d'intégration de US05 : 2 succès sur 50 requêtes au lieu d'un seul. Cause : le service lisait le compteur puis l'incrémentait en deux requêtes séparées. Correctif : un seul UPDATE conditionnel et une contrainte CHECK en base.
-- **BUG2 · Le compte à rebours de la tenue repart à 05:00 après rechargement de la page** : type Bug, epic EP3, priorité Medium, 1 story point, assigné à Membre 4 (à renseigner). Créé le 2026-11-29, dans le sprint 2 (créé pendant la Sprint Review du Sprint 1, placé dans le Sprint 2). Description : Remarqué par le Product Owner pendant la Sprint Review du 29/11. Le compte à rebours doit être calculé à partir de l'heure d'expiration renvoyée par le serveur.
+- **BUG1 · Deux réservations simultanées obtiennent la dernière place** : type Bug, epic EP3, priorité Highest, 2 story points, assigné à Louay Saidani. Créé le 2026-11-25, dans le sprint 1 (ajouté au sprint en cours ; JIRA prévient que le périmètre change : confirmez). Description : Trouvé le 25/11 par le test d'intégration de US05 : 2 succès sur 50 requêtes au lieu d'un seul. Cause : le service lisait le compteur puis l'incrémentait en deux requêtes séparées. Correctif : un seul UPDATE conditionnel et une contrainte CHECK en base.
+- **BUG2 · Le compte à rebours de la tenue repart à 05:00 après rechargement de la page** : type Bug, epic EP3, priorité Medium, 1 story point, assigné à Yasmine Ouerghi. Créé le 2026-11-29, dans le sprint 2 (créé pendant la Sprint Review du Sprint 1, placé dans le Sprint 2). Description : Remarqué par le Product Owner pendant la Sprint Review du 29/11. Le compte à rebours doit être calculé à partir de l'heure d'expiration renvoyée par le serveur.
 
 ## 6. Faire vivre le Sprint 1 dans JIRA
 

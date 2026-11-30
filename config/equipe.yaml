@@ -11,19 +11,22 @@ enseignante: "Hajer Taktak"
 annee_universitaire: "2026-2027"
 classe: ""            # ex. « RT4 Groupe 1 » ; laissé vide, la ligne n'apparaît pas
 date_document: "2026-11-29"
-depot_github: ""      # ex. « https://github.com/equipe/blasa » ; laissé vide, la ligne n'apparaît pas
+depot_github: "https://github.com/khalilammarr/blasa"
 cle_jira: "BLS"
 
 membres:
   - id: m1
-    nom: "Membre 1 (à renseigner)"
+    nom: "Sabri Ben Ammar"
     role: "Product Owner"
   - id: m2
-    nom: "Membre 2 (à renseigner)"
+    nom: "Mariem Ben Abid"
     role: "Scrum Master"
   - id: m3
-    nom: "Membre 3 (à renseigner)"
+    nom: "Louay Saidani"
     role: "Developer (back-end)"
   - id: m4
-    nom: "Membre 4 (à renseigner)"
+    nom: "Yasmine Ouerghi"
     role: "Developer (front-end)"
+  - id: m5
+    nom: "Khalil Ammar"
+    role: "Developer (tests et DevOps)"
