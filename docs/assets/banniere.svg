@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="titre">
+  <title id="titre">Blasa : réserver sa place en louage, Tunis → Sousse</title>
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d32f2f"/>
+      <stop offset="1" stop-color="#9f1c1c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="300" rx="28" fill="url(#fond)"/>
+
+  <g font-family="'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" fill="#ffffff">
+    <text x="80" y="138" font-size="96" font-weight="700" letter-spacing="-1">Blasa</text>
+    <text x="392" y="132" font-size="58" fill-opacity="0.72" font-family="'Noto Sans Arabic', 'Segoe UI', 'Geeza Pro', Arial, sans-serif">بلاصة</text>
+    <text x="82" y="192" font-size="28" fill-opacity="0.92">Réserver sa place en louage, sans survente</text>
+  </g>
+
+  <!-- Les 8 places du louage : 6 occupées, 2 libres -->
+  <g transform="translate(860 62)">
+    <rect x="-24" y="-22" width="308" height="176" rx="18" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.25"/>
+    <g fill="#ffffff">
+      <rect x="0" y="0" width="52" height="40" rx="8"/>
+      <rect x="66" y="0" width="52" height="40" rx="8"/>
+      <rect x="132" y="0" width="52" height="40" rx="8"/>
+      <rect x="198" y="0" width="52" height="40" rx="8"/>
+      <rect x="0" y="54" width="52" height="40" rx="8"/>
+      <rect x="66" y="54" width="52" height="40" rx="8"/>
+    </g>
+    <g fill="none" stroke="#ffffff" stroke-width="2.5">
+      <rect x="133.25" y="55.25" width="49.5" height="37.5" rx="7"/>
+      <rect x="199.25" y="55.25" width="49.5" height="37.5" rx="7"/>
+    </g>
+    <text x="0" y="134" font-family="'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="22" fill="#ffffff"><tspan font-weight="700">6 / 8</tspan><tspan fill-opacity="0.8"> places · 2 libres</tspan></text>
+  </g>
+
+  <!-- La ligne pilote -->
+  <g font-family="'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff">
+    <circle cx="88" cy="250" r="7" fill="#ffffff"/>
+    <text x="106" y="257" fill-opacity="0.9">Tunis</text>
+    <line x1="176" y1="250" x2="1000" y2="250" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2.5" stroke-dasharray="14 10"/>
+    <path d="M1000 242 L1014 250 L1000 258 Z" fill="#ffffff" fill-opacity="0.7"/>
+    <text x="1030" y="257" fill-opacity="0.9">Sousse</text>
+    <circle cx="1112" cy="250" r="7" fill="#ffffff"/>
+  </g>
+</svg>
